@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Feedback — Bennowo</title>
+        <link rel="canonical" href="https://www.bennowo.de/feedback" />
+        <meta name="description" content="Send feedback about Tuner, TrackStar or this site. No account, no email needed." />
+        <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="stylesheet" href="/css/styles.css" />
+        <link rel="icon" href="/assets/apple-touch-icon.png" />
+        <style>
+            /* Self-hosted, so these pages send nothing to Google (they're linked from the apps and their privacy policies). */
+            @font-face {
+                font-family: "Inter";
+                src: url("/fonts/inter-latin.woff2") format("woff2");
+                font-weight: 400 800;
+                font-display: swap;
+                unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+            }
+
+            @font-face {
+                font-family: "Inter";
+                src: url("/fonts/inter-latin-ext.woff2") format("woff2");
+                font-weight: 400 800;
+                font-display: swap;
+                unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF;
+            }
+
+            .feedback {
+                max-width: 640px;
+                --app: var(--accent);
+            }
+
+            .app-chip {
+                display: inline-flex;
+                align-items: center;
+                gap: 12px;
+                font-weight: 700;
+                font-size: 18px;
+                color: var(--app);
+                text-decoration: none;
+            }
+
+            .app-chip img {
+                width: 44px;
+                height: 44px;
+                border-radius: 11px;
+                box-shadow: var(--shadow);
+            }
+
+            .feedback h1 {
+                margin: 24px 0 0;
+                font-size: clamp(44px, 9vw, 72px);
+                font-weight: 800;
+                letter-spacing: -0.04em;
+                line-height: 1;
+            }
+
+            .feedback .page-subtitle {
+                margin: 14px 0 40px;
+            }
+
+            .types {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+                margin: 0 0 28px;
+                padding: 0;
+                border: 0;
+            }
+
+            .types legend,
+            .field-label {
+                display: block;
+                margin: 0 0 12px;
+                padding: 0;
+                font-weight: 600;
+            }
+
+            .types label {
+                position: relative;
+            }
+
+            .types input {
+                position: absolute;
+                opacity: 0;
+                pointer-events: none;
+            }
+
+            .types span {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                padding: 10px 18px;
+                border-radius: 999px;
+                border: 1px solid var(--border);
+                background: var(--surface);
+                color: var(--muted);
+                font-weight: 600;
+                cursor: pointer;
+                transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+            }
+
+            .types span:hover {
+                color: var(--text);
+            }
+
+            .types input:checked + span {
+                color: var(--on-accent);
+                background: var(--app);
+                border-color: var(--app);
+            }
+
+            .types input:focus-visible + span {
+                outline: 2px solid var(--app);
+                outline-offset: 3px;
+            }
+
+            .types svg {
+                width: 16px;
+                height: 16px;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+
+            textarea {
+                display: block;
+                width: 100%;
+                min-height: 180px;
+                padding: 16px 18px;
+                border-radius: var(--radius);
+                border: 1px solid var(--border);
+                background: var(--surface);
+                color: var(--text);
+                font: 16px/1.55 "Inter", system-ui, sans-serif;
+                resize: none;
+                box-shadow: var(--shadow);
+            }
+
+            textarea::placeholder {
+                color: var(--muted);
+            }
+
+            textarea:focus {
+                outline: 2px solid var(--app);
+                outline-offset: 2px;
+            }
+
+            .row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 16px;
+                margin-top: 16px;
+            }
+
+            .count {
+                color: var(--muted);
+                font-size: 14px;
+                font-variant-numeric: tabular-nums;
+            }
+
+            .send {
+                padding: 13px 28px;
+                border: 0;
+                border-radius: 999px;
+                background: var(--app);
+                color: var(--on-accent);
+                font: 600 16px "Inter", system-ui, sans-serif;
+                cursor: pointer;
+                box-shadow: 0 6px 16px -8px rgba(43, 29, 22, 0.45);
+                transition: transform 0.15s ease, opacity 0.15s ease;
+            }
+
+            .send:hover {
+                transform: translateY(-1px);
+            }
+
+            /* Grayed out until a type is picked and a message written. */
+            .send:disabled {
+                background: var(--border);
+                color: var(--muted);
+                box-shadow: none;
+                cursor: not-allowed;
+                transform: none;
+            }
+
+            .send.sending {
+                background: var(--app);
+                color: var(--on-accent);
+                opacity: 0.7;
+                cursor: progress;
+            }
+
+            .status:empty {
+                display: none;
+            }
+
+            .status {
+                margin: 12px 0 0;
+                color: #9b2c13;
+                font-weight: 500;
+            }
+
+            .hp {
+                position: absolute;
+                left: -10000px;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+            }
+
+            .note {
+                margin: 4px 0 0;
+                color: var(--muted);
+                font-size: 14px;
+            }
+
+            .thanks h2 {
+                margin: 0 0 8px;
+                font-size: 32px;
+                letter-spacing: -0.03em;
+            }
+
+            .thanks p {
+                margin: 0 0 24px;
+                color: var(--muted);
+                font-size: 18px;
+            }
+
+            .thanks a {
+                color: var(--app);
+                font-weight: 600;
+            }
+
+            .langs {
+                margin-top: 32px;
+            }
+
+            .langs select {
+                appearance: none;
+                padding: 8px 34px 8px 14px;
+                border: 1px solid var(--border);
+                border-radius: 999px;
+                background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%237a6458' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 13px center / 11px;
+                color: var(--text);
+                font: 500 14px "Inter", system-ui, sans-serif;
+                cursor: pointer;
+            }
+        </style>
+    </head>
+    <body>
+        <nav>
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="/about">About</a></li>
+                <li><a href="/projects">Projects</a></li>
+            </ul>
+        </nav>
+
+        <main class="page feedback">
+            <a class="app-chip" id="app-chip" href="/"><img id="app-icon" src="/assets/apple-touch-icon.png" alt="" /><span class="app-name">bennowo.de</span></a>
+            <h1 data-i18n="h1">Feedback</h1>
+            <p class="page-subtitle" data-i18n="sub">Found a bug or have an idea?</p>
+
+            <form id="form" novalidate>
+                <fieldset class="types">
+                    <legend data-i18n="typeLegend">What's it about?</legend>
+                    <label><input type="radio" name="type" value="bug" required /><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8a4 4 0 0 1 8 0v1H8zM6 11h12v3a6 6 0 0 1-12 0zM12 11v9M3 13h3M18 13h3M4 7l3 2M20 7l-3 2M4 20l3-2M20 20l-3-2" /></svg><b data-i18n="bug">Bug</b></span></label>
+                    <label><input type="radio" name="type" value="idea" /><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z" /></svg><b data-i18n="idea">Idea</b></span></label>
+                    <label><input type="radio" name="type" value="other" /><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg><b data-i18n="other">Other</b></span></label>
+                </fieldset>
+
+                <label class="field-label" for="message" data-i18n="messageLabel">Your message</label>
+                <textarea id="message" name="message" maxlength="2000" required data-i18n-attr="placeholder:placeholder" placeholder="What happened, or what would make it better?"></textarea>
+                <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+                <div class="row">
+                    <span class="count"><span id="count">0</span> / 2000</span>
+                    <button class="send" type="submit" data-i18n="send" disabled>Send</button>
+                </div>
+                <p class="status" id="status" role="status" aria-live="polite"></p>
+            </form>
+
+            <div class="thanks" id="thanks" hidden>
+                <h2 data-i18n="thanksT">Thank you!</h2>
+                <p data-i18n="thanksP">Your message is on its way. There's no email to reply to, but it gets read.</p>
+                <a id="back" href="/" data-i18n="back">Back</a>
+            </div>
+
+            <p class="note" data-i18n="note">No name or email needed. Your message, the app's name and your language are sent to Discord.</p>
+            <div class="langs" data-lang-switch aria-label="Language"></div>
+        </main>
+
+        <footer>© 2026 Bennowo · <a href="/imprint" id="imprint-link" data-i18n="imprint">Imprint</a></footer>
+
+        <script>
+            window.I18N = {
+                de: {
+                    title: "Feedback — Bennowo",
+                    h1: "Feedback",
+                    sub: "Einen Fehler gefunden oder eine Idee?",
+                    typeLegend: "Worum geht's?",
+                    bug: "Fehler",
+                    idea: "Idee",
+                    other: "Anderes",
+                    messageLabel: "Deine Nachricht",
+                    placeholder: "Was ist passiert, oder was würde es besser machen?",
+                    send: "Senden",
+                    sending: "Wird gesendet…",
+                    failed: "Das hat gerade nicht geklappt. Versuch es bitte gleich noch einmal.",
+                    thanksT: "Danke!",
+                    thanksP: "Deine Nachricht ist unterwegs. Es gibt keine E-Mail zum Antworten, aber sie wird gelesen.",
+                    back: "Zurück",
+                    note: "Kein Name und keine E-Mail nötig. Deine Nachricht, der Name der App und deine Sprache werden an Discord gesendet.",
+                    imprint: "Impressum",
+                },
+                fr: {
+                    title: "Avis — Bennowo",
+                    h1: "Votre avis",
+                    sub: "Un bug ou une idée ?",
+                    typeLegend: "De quoi s'agit-il ?",
+                    bug: "Bug",
+                    idea: "Idée",
+                    other: "Autre",
+                    messageLabel: "Votre message",
+                    placeholder: "Que s'est-il passé, ou qu'est-ce qui l'améliorerait ?",
+                    send: "Envoyer",
+                    sending: "Envoi…",
+                    failed: "L'envoi n'a pas fonctionné. Réessayez dans un instant.",
+                    thanksT: "Merci !",
+                    thanksP: "Votre message est parti. Il n'y a pas d'e-mail pour répondre, mais il sera lu.",
+                    back: "Retour",
+                    note: "Ni nom ni e-mail. Votre message, le nom de l'app et votre langue sont envoyés sur Discord.",
+                    imprint: "Mentions légales",
+                },
+                es: {
+                    title: "Comentarios — Bennowo",
+                    h1: "Comentarios",
+                    sub: "¿Encontraste un error o tienes una idea?",
+                    typeLegend: "¿De qué se trata?",
+                    bug: "Error",
+                    idea: "Idea",
+                    other: "Otro",
+                    messageLabel: "Tu mensaje",
+                    placeholder: "¿Qué pasó, o qué lo mejoraría?",
+                    send: "Enviar",
+                    sending: "Enviando…",
+                    failed: "No se pudo enviar ahora. Inténtalo de nuevo en un momento.",
+                    thanksT: "¡Gracias!",
+                    thanksP: "Tu mensaje va en camino. No hay correo para responder, pero se lee.",
+                    back: "Volver",
+                    note: "Sin nombre ni correo. Tu mensaje, el nombre de la app y tu idioma se envían a Discord.",
+                    imprint: "Aviso legal",
+                },
+                it: {
+                    title: "Feedback — Bennowo",
+                    h1: "Feedback",
+                    sub: "Hai trovato un bug o hai un'idea?",
+                    typeLegend: "Di cosa si tratta?",
+                    bug: "Bug",
+                    idea: "Idea",
+                    other: "Altro",
+                    messageLabel: "Il tuo messaggio",
+                    placeholder: "Cos'è successo, o cosa lo renderebbe migliore?",
+                    send: "Invia",
+                    sending: "Invio…",
+                    failed: "Invio non riuscito. Riprova tra un momento.",
+                    thanksT: "Grazie!",
+                    thanksP: "Il tuo messaggio è in viaggio. Non c'è un'email per rispondere, ma viene letto.",
+                    back: "Indietro",
+                    note: "Niente nome né email. Il tuo messaggio, il nome dell'app e la tua lingua vengono inviati a Discord.",
+                    imprint: "Note legali",
+                },
+            };
+        </script>
+        <script src="/scripts/i18n.js"></script>
+        <script>
+            (() => {
+                // ?app= picks which app this feedback is about; anything else is about the site.
+                const APPS = {
+                    tuner: { name: "Tuner", icon: "/apps/tuner/icon.png", home: "/apps/tuner/", color: "#c2410c" },
+                    trackstar: { name: "TrackStar", icon: "/apps/trackstar/icon.png", home: "/apps/trackstar/", color: "#a15c07" },
+                };
+                const params = new URLSearchParams(location.search);
+                const appId = APPS[params.get("app")] ? params.get("app") : "site";
+                const app = APPS[appId];
+                const lang = window.I18N_LANG;
+                const t = { sending: "Sending…", failed: "That didn't go through. Please try again in a moment.", ...window.I18N[lang] };
+
+                const langQuery = lang === "en" ? "" : `?lang=${lang}`;
+                if (app) {
+                    document.querySelector(".feedback").style.setProperty("--app", app.color);
+                    document.getElementById("app-icon").src = app.icon;
+                    document.querySelector(".app-name").textContent = app.name;
+                    document.getElementById("app-chip").href = app.home + langQuery;
+                    document.getElementById("back").href = app.home + langQuery;
+                    document.getElementById("imprint-link").href = `/imprint?app=${appId}${lang === "en" ? "" : `&lang=${lang}`}`;
+                }
+
+                const form = document.getElementById("form");
+                const message = form.elements.message;
+                const status = document.getElementById("status");
+                const button = form.querySelector(".send");
+                const count = document.getElementById("count");
+                const ready = () => Boolean(form.elements.type.value && message.value.trim());
+                const update = () => (button.disabled = !ready());
+                message.addEventListener("input", () => (count.textContent = message.value.length));
+                form.addEventListener("input", update);
+                form.addEventListener("change", update);
+                update();
+
+                form.addEventListener("submit", async (e) => {
+                    e.preventDefault();
+                    if (!ready()) return;
+                    const type = form.elements.type.value;
+                    const label = button.textContent;
+                    button.disabled = true;
+                    button.classList.add("sending");
+                    button.textContent = t.sending;
+                    status.textContent = "";
+                    try {
+                        const res = await fetch("/api/feedback", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ app: appId, type, message: message.value, lang, website: form.elements.website.value }),
+                        });
+                        if (!res.ok) throw new Error(res.status);
+                        form.hidden = true;
+                        document.getElementById("thanks").hidden = false;
+                        document.getElementById("thanks").querySelector("h2").focus?.();
+                    } catch {
+                        status.textContent = t.failed;
+                        button.classList.remove("sending");
+                        button.textContent = label;
+                        update();
+                    }
+                });
+            })();
+        </script>
+        <script src="/scripts/sw-register.js"></script>
+    </body>
+</html>
