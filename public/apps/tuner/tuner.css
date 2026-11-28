@@ -583,6 +583,27 @@ footer a:hover {
         padding-top: 4px;
     }
 
+    /* On a phone everything stacks on one axis, under the centered gauge. */
+    .hero,
+    #looks,
+    .section-lede {
+        text-align: center;
+    }
+
+    .hero > div:first-child {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .actions {
+        justify-content: center;
+    }
+
+    .section-lede {
+        margin-inline: auto;
+    }
+
     .icon {
         width: 60px;
         height: 60px;
@@ -623,10 +644,6 @@ footer a:hover {
         grid-column: 1 / -1;
     }
 
-    /* When the feedback link wraps under the badge, it lines up with it instead of floating. */
-    .ghost {
-        padding-left: 4px;
-    }
 
 }
 
