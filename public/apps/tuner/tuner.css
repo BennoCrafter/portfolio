@@ -1,0 +1,640 @@
+/* Tuner — the app's own look: midnight ground, the icon's orange, green only for "in tune". */
+
+@font-face {
+    font-family: "Nunito";
+    src: url("/apps/tuner/fonts/nunito-latin.woff2") format("woff2");
+    font-weight: 400 800;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Nunito";
+    src: url("/apps/tuner/fonts/nunito-latin-ext.woff2") format("woff2");
+    font-weight: 400 800;
+    font-display: swap;
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+    --ground: #0b0e14;
+    --raised: #121722;
+    --ink: #f2f4f8;
+    --muted: #9aa3b2;
+    --tick: #4b5363;
+    --line: rgba(242, 244, 248, 0.09);
+    --accent: #ff9f43;
+    --accent-deep: #f2661b;
+    --tune: #34d399;
+    /* SF Rounded on Apple devices, the app's own face; Nunito everywhere else. */
+    --round: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    color-scheme: dark;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    background: var(--ground);
+    scrollbar-color: var(--tick) var(--ground);
+}
+
+body {
+    margin: 0;
+    background:
+        radial-gradient(70rem 40rem at 78% -12rem, rgba(242, 102, 27, 0.16), transparent 65%),
+        var(--ground);
+    background-repeat: no-repeat;
+    color: var(--ink);
+    font: 17px/1.6 var(--round);
+    -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+    background: rgba(255, 159, 67, 0.35);
+    color: var(--ink);
+}
+
+a {
+    color: inherit;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 8px;
+}
+
+.wrap {
+    width: min(1120px, 100% - 40px);
+    margin: 0 auto;
+}
+
+/* ---------- Header ---------- */
+
+.bar {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 22px 0;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.05rem;
+    text-decoration: none;
+}
+
+.brand img {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+}
+
+.langs {
+    margin-left: auto;
+}
+
+/* The language picker: a native select, dressed as one of the page's rounded controls. */
+.langs select {
+    appearance: none;
+    padding: 7px 32px 7px 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--raised) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%239aa3b2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center / 11px;
+    color: var(--ink);
+    font: 600 0.88rem var(--round);
+    cursor: pointer;
+}
+
+.langs select:hover {
+    border-color: var(--tick);
+}
+
+.home {
+    color: var(--muted);
+    font-size: 0.9rem;
+    text-decoration: none;
+}
+
+.home:hover {
+    color: var(--ink);
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: 48px;
+    min-height: calc(100svh - 90px);
+    padding: 24px 0 72px;
+}
+
+.icon {
+    width: 92px;
+    height: 92px;
+    border-radius: 22px;
+    box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.8);
+}
+
+h1 {
+    margin: 28px 0 0;
+    font-size: clamp(3.4rem, 7vw, 5.4rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+}
+
+.tagline {
+    margin: 14px 0 32px;
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--accent);
+    text-wrap: balance;
+}
+
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+}
+
+.store {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 22px 11px 18px;
+    border-radius: 14px;
+    background: var(--ink);
+    color: var(--ground);
+    text-decoration: none;
+    line-height: 1.1;
+}
+
+.store svg {
+    width: 26px;
+    height: 26px;
+}
+
+.store small {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.store b {
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+
+.ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 20px;
+    border-radius: 14px;
+    color: var(--muted);
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s var(--ease-out), background 0.2s var(--ease-out);
+}
+
+.ghost svg {
+    width: 20px;
+    height: 20px;
+}
+
+.ghost:hover {
+    color: var(--ink);
+    background: var(--raised);
+}
+
+.platforms {
+    margin: 22px 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* ---------- The live gauge ---------- */
+
+.gauge {
+    display: grid;
+    justify-items: center;
+    width: 100%;
+    padding: 12px 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.gauge svg {
+    width: min(560px, 100%);
+    height: auto;
+    overflow: visible;
+}
+
+.tick {
+    stroke: var(--tick);
+    stroke-width: 2;
+    stroke-linecap: round;
+    transition: stroke 0.25s var(--ease-out);
+}
+
+.tick.major {
+    stroke: var(--muted);
+    stroke-width: 3;
+}
+
+.tick.zero {
+    stroke: var(--ink);
+}
+
+/* The approach tick: the mark the needle is passing lights up, like the app's haptic ticks. */
+.tick.lit {
+    stroke: var(--accent);
+}
+
+.needle {
+    stroke: var(--accent);
+    stroke-width: 4;
+    stroke-linecap: round;
+    transition: stroke 0.3s var(--ease-out);
+}
+
+.hub {
+    fill: var(--ink);
+}
+
+.thump {
+    fill: none;
+    stroke: var(--tune);
+    stroke-width: 2;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.gauge.in-tune .needle {
+    stroke: var(--tune);
+}
+
+.gauge.in-tune .tick.zero {
+    stroke: var(--tune);
+}
+
+/* The thump: one ring out from the hub when the string lands in tune. */
+.gauge.in-tune .thump {
+    animation: thump 0.9s var(--ease-out);
+}
+
+@keyframes thump {
+    from {
+        opacity: 0.9;
+        transform: scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: scale(9);
+    }
+}
+
+.readout {
+    display: flex;
+    align-items: center;
+    gap: clamp(16px, 3vw, 28px);
+    margin-top: 18px;
+}
+
+.gauge .chev {
+    width: 30px;
+    height: 30px;
+    fill: none;
+    stroke: var(--tick);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.6;
+    transition: stroke 0.2s var(--ease-out), opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+}
+
+.gauge .chev.lit {
+    stroke: var(--accent);
+    opacity: 1;
+    transform: scale(1.15);
+}
+
+.note {
+    min-width: 2.2ch;
+    font-size: clamp(4.5rem, 9vw, 6rem);
+    font-weight: 700;
+    line-height: 1;
+    text-align: center;
+    letter-spacing: -0.03em;
+    transition: color 0.3s var(--ease-out);
+}
+
+.note sub {
+    font-size: 0.26em;
+    font-weight: 600;
+    color: var(--muted);
+    vertical-align: baseline;
+    margin-left: 2px;
+}
+
+.gauge.in-tune .note {
+    color: var(--tune);
+}
+
+.cents {
+    margin: 12px 0 0;
+    min-height: 1.6em;
+    color: var(--muted);
+    font-size: 1.15rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.gauge.in-tune .cents {
+    color: var(--tune);
+}
+
+.hint {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* ---------- Looks ---------- */
+
+section {
+    padding: 96px 0;
+}
+
+h2 {
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    text-wrap: balance;
+}
+
+.section-lede {
+    max-width: 46ch;
+    margin: 14px 0 0;
+    color: var(--muted);
+    font-size: 1.1rem;
+}
+
+.phones {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(16px, 3vw, 40px);
+    margin: 56px 0 0;
+    padding: 0;
+}
+
+.phones figure {
+    margin: 0;
+}
+
+.phones img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 640 / 1392;
+    border-radius: clamp(22px, 3.4vw, 40px);
+    background: var(--raised);
+    box-shadow:
+        0 0 0 1px var(--line),
+        0 30px 60px -30px rgba(0, 0, 0, 0.9);
+}
+
+/* The middle phone sits lower, so the row reads as three different looks, not a template grid. */
+.phones figure:nth-child(2) {
+    transform: translateY(40px);
+}
+
+.phones figcaption {
+    margin: 20px 4px 0;
+}
+
+.phones b {
+    display: block;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.phones span {
+    color: var(--muted);
+}
+
+/* ---------- Feedback call ---------- */
+
+.cta {
+    display: grid;
+    justify-items: center;
+    gap: 28px;
+    margin-top: 40px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+}
+
+.cta-button {
+    padding: 15px 30px;
+    border-radius: 14px;
+    background: var(--accent);
+    color: var(--ground);
+    font-weight: 700;
+    font-size: 1.05rem;
+    text-decoration: none;
+    box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.9);
+    transition: transform 0.2s var(--ease-out), filter 0.2s var(--ease-out);
+}
+
+.cta-button:hover {
+    filter: brightness(1.08);
+    transform: translateY(-2px);
+}
+
+/* ---------- Legal pages ---------- */
+
+.legal {
+    max-width: 68ch;
+    padding: 56px 0 96px;
+}
+
+.legal h1 {
+    margin: 0 0 8px;
+    font-size: clamp(2.4rem, 6vw, 3.6rem);
+}
+
+.legal .updated {
+    margin: 0 0 40px;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.legal h2 {
+    margin: 40px 0 10px;
+    font-size: 1.3rem;
+    letter-spacing: -0.01em;
+}
+
+.legal p {
+    margin: 0 0 14px;
+    color: var(--muted);
+}
+
+.legal a {
+    color: var(--accent);
+}
+
+/* ---------- Footer ---------- */
+
+footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 24px;
+    padding: 40px 0 56px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+footer .by {
+    margin-right: auto;
+    font-weight: 600;
+}
+
+footer a {
+    text-decoration: none;
+}
+
+footer a:hover {
+    color: var(--ink);
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 860px) {
+    .hero {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+        min-height: 0;
+        padding-top: 16px;
+    }
+
+
+    .phones {
+        grid-template-columns: repeat(3, 72%);
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding-bottom: 12px;
+        scrollbar-width: none;
+    }
+
+    .phones figure {
+        scroll-snap-align: center;
+    }
+
+    .phones figure:nth-child(2) {
+        transform: none;
+    }
+
+    section {
+        padding: 64px 0;
+    }
+}
+
+@media (max-width: 520px) {
+    .home {
+        display: none;
+    }
+
+    /* The gauge's readout has to make the first screen on a phone, so the pitch above it tightens. */
+    .bar {
+        padding: 14px 0;
+    }
+
+    .hero {
+        gap: 4px;
+        padding-top: 4px;
+    }
+
+    .icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 14px;
+    }
+
+    h1 {
+        margin-top: 14px;
+    }
+
+    .tagline {
+        margin: 8px 0 20px;
+    }
+
+
+    .platforms {
+        margin-top: 12px;
+    }
+
+    .gauge {
+        padding: 0;
+    }
+
+    .readout {
+        margin-top: 8px;
+    }
+
+    .cents {
+        margin-top: 4px;
+    }
+
+    footer {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    footer .by {
+        grid-column: 1 / -1;
+    }
+
+    /* When the feedback link wraps under the badge, it lines up with it instead of floating. */
+    .ghost {
+        padding-left: 4px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}

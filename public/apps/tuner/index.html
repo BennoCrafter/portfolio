@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Tuner — tune your guitar in seconds</title>
+        <link rel="canonical" href="https://www.bennowo.de/apps/tuner/" />
+        <meta name="description" content="Tuner for iPhone, iPad and Mac: play a string, the needle finds the note, and you feel it click into tune." />
+        <link rel="icon" href="/apps/tuner/icon.png" />
+        <link rel="apple-touch-icon" href="/apps/tuner/icon.png" />
+        <link rel="preload" href="/apps/tuner/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="stylesheet" href="/apps/tuner/tuner.css" />
+        <meta name="theme-color" content="#0b0e14" />
+    </head>
+    <body>
+        <div class="wrap">
+            <header class="bar">
+                <a class="brand" href="/apps/tuner/" data-keep-lang><img src="/apps/tuner/icon.png" alt="" />Tuner</a>
+                <div class="langs" data-lang-switch aria-label="Language"></div>
+                <a class="home" href="/projects">bennowo.de</a>
+            </header>
+
+            <main>
+                <section class="hero" aria-labelledby="title">
+                    <div>
+                        <img class="icon" src="/apps/tuner/icon.png" width="92" height="92" alt="Tuner app icon" />
+                        <h1 id="title">Tuner</h1>
+                        <p class="tagline" data-i18n="tagline">Tune your guitar in seconds.</p>
+                        <div class="actions">
+                            <a class="store" href="https://apps.apple.com/app/id6840193992">
+                                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.62c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.8 1.3 10.35.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84 1.57 0 2.01.84 3.38.81 1.4-.02 2.29-1.27 3.14-2.53.99-1.45 1.4-2.86 1.42-2.93-.03-.01-2.72-1.04-2.75-4.13ZM13.79 4.98c.72-.87 1.2-2.07 1.07-3.27-1.03.04-2.28.69-3.02 1.55-.66.77-1.24 1.99-1.09 3.17 1.15.09 2.32-.58 3.04-1.45Z" /></svg>
+                                <span><small data-i18n="storeSmall">Download on the</small><b>App Store</b></span>
+                            </a>
+                            <a class="ghost" href="https://github.com/BennoCrafter/GuitarTuner" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49l-.01-1.71c-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.7 0 0 .84-.28 2.75 1.05A9.36 9.36 0 0 1 12 6.84c.85 0 1.71.12 2.51.34 1.91-1.33 2.75-1.05 2.75-1.05.55 1.4.2 2.44.1 2.7.64.72 1.03 1.64 1.03 2.76 0 3.94-2.34 4.8-4.57 5.06.36.32.68.94.68 1.9l-.01 2.81c0 .27.18.59.69.49A10.25 10.25 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z" /></svg><span data-i18n="github">Open source on GitHub</span></a>
+                        </div>
+                        <p class="platforms" data-i18n="platforms">For iPhone, iPad and Mac</p>
+                    </div>
+
+                    <button class="gauge" type="button" data-i18n-attr="aria-label:gaugeLabel" aria-label="Live demo of the tuner. Press to pluck the next string.">
+                        <svg viewBox="0 0 320 190" aria-hidden="true">
+                            <line class="tick major" x1="69.6" y1="94.2" x2="52.8" y2="80.0" />
+                            <line class="tick" x1="69.5" y1="79.5" x2="61.0" y2="71.0" />
+                            <line class="tick" x1="77.7" y1="71.9" x2="70.0" y2="62.8" />
+                            <line class="tick" x1="86.6" y1="65.1" x2="79.7" y2="55.3" />
+                            <line class="tick" x1="96.0" y1="59.1" x2="90.0" y2="48.8" />
+                            <line class="tick major" x1="110.1" y1="63.1" x2="100.8" y2="43.1" />
+                            <line class="tick" x1="116.2" y1="49.7" x2="112.1" y2="38.4" />
+                            <line class="tick" x1="126.9" y1="46.4" x2="123.8" y2="34.8" />
+                            <line class="tick" x1="137.8" y1="43.9" x2="135.7" y2="32.1" />
+                            <line class="tick" x1="148.8" y1="42.5" x2="147.8" y2="30.5" />
+                            <line class="tick major zero" x1="160.0" y1="52.0" x2="160.0" y2="30.0" />
+                            <line class="tick" x1="171.2" y1="42.5" x2="172.2" y2="30.5" />
+                            <line class="tick" x1="182.2" y1="43.9" x2="184.3" y2="32.1" />
+                            <line class="tick" x1="193.1" y1="46.4" x2="196.2" y2="34.8" />
+                            <line class="tick" x1="203.8" y1="49.7" x2="207.9" y2="38.4" />
+                            <line class="tick major" x1="209.9" y1="63.1" x2="219.2" y2="43.1" />
+                            <line class="tick" x1="224.0" y1="59.1" x2="230.0" y2="48.8" />
+                            <line class="tick" x1="233.4" y1="65.1" x2="240.3" y2="55.3" />
+                            <line class="tick" x1="242.3" y1="71.9" x2="250.0" y2="62.8" />
+                            <line class="tick" x1="250.5" y1="79.5" x2="259.0" y2="71.0" />
+                            <line class="tick major" x1="250.4" y1="94.2" x2="267.2" y2="80.0" />
+                            <circle class="thump" cx="160" cy="170" r="8" />
+                            <line class="needle" x1="160" y1="170" x2="160" y2="44" />
+                            <circle class="hub" cx="160" cy="170" r="8" />
+                        </svg>
+                        <span class="readout" aria-hidden="true">
+                            <svg class="chev" data-side="up" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>
+                            <span class="note">A<sub>2</sub></span>
+                            <svg class="chev" data-side="down" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+                        </span>
+                        <span class="cents" aria-live="off">In tune</span>
+                        <span class="hint" data-i18n="hint">Tap to pluck the next string</span>
+                    </button>
+                </section>
+
+                <section aria-labelledby="looks">
+                    <h2 id="looks" data-i18n="looksTitle">Three ways to see a note.</h2>
+                    <p class="section-lede" data-i18n="looksLede">Pick the one that reads best from where you hold the guitar, in Midnight, Paper, Wood or your system's colors.</p>
+                    <div class="phones">
+                        <figure>
+                            <img src="/apps/tuner/shots/needle.webp" width="640" height="1392" loading="lazy" alt="Tuner with the needle display" data-i18n-attr="alt:needleAlt" />
+                            <figcaption><b data-i18n="needle">Needle</b><span data-i18n="needleCap">The classic swing.</span></figcaption>
+                        </figure>
+                        <figure>
+                            <img src="/apps/tuner/shots/strip.webp" width="640" height="1392" loading="lazy" alt="Tuner with the dial display" data-i18n-attr="alt:dialAlt" />
+                            <figcaption><b data-i18n="dial">Dial</b><span data-i18n="dialCap">A ruler that slides under the mark.</span></figcaption>
+                        </figure>
+                        <figure>
+                            <img src="/apps/tuner/shots/wash.webp" width="640" height="1392" loading="lazy" alt="Tuner with the color display" data-i18n-attr="alt:colorAlt" />
+                            <figcaption><b data-i18n="color">Color</b><span data-i18n="colorCap">The whole screen turns green.</span></figcaption>
+                        </figure>
+                    </div>
+                </section>
+
+                <section class="cta" aria-labelledby="cta">
+                    <h2 id="cta" data-i18n="ctaTitle">Found a bug or have an idea?</h2>
+                    <a class="cta-button" href="/feedback?app=tuner" data-keep-lang data-i18n="feedback">Send feedback</a>
+                </section>
+            </main>
+
+            <footer>
+                <span class="by" data-i18n="by">Tuner by Bennowo</span>
+                <a href="/apps/tuner/privacy" data-keep-lang data-i18n="privacy">Privacy</a>
+                <a href="/feedback?app=tuner" data-keep-lang data-i18n="feedbackShort">Feedback</a>
+                <a href="/imprint?app=tuner" data-keep-lang data-i18n="imprint">Imprint</a>
+                <a href="https://github.com/BennoCrafter/GuitarTuner" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="/projects" data-i18n="projects">More projects</a>
+            </footer>
+        </div>
+
+        <script>
+            window.I18N = {
+                de: {
+                    github: "Open Source auf GitHub",
+                    title: "Tuner — stimm deine Gitarre in Sekunden",
+                    tagline: "Stimm deine Gitarre in Sekunden.",
+                    storeSmall: "Laden im",
+                    ctaTitle: "Einen Fehler gefunden oder eine Idee?",
+                    feedback: "Feedback senden",
+                    platforms: "Für iPhone, iPad und Mac",
+                    gaugeLabel: "Live-Demo des Stimmgeräts. Drücken für die nächste Saite.",
+                    hint: "Tippen für die nächste Saite",
+                    inTune: "Gestimmt",
+                    up: "höher stimmen",
+                    down: "tiefer stimmen",
+                    looksTitle: "Drei Arten, einen Ton zu sehen.",
+                    looksLede: "Nimm die, die du dort am besten liest, wo du die Gitarre hältst, in Mitternacht, Papier, Holz oder den Farben deines Systems.",
+                    needle: "Nadel",
+                    needleCap: "Der klassische Ausschlag.",
+                    needleAlt: "Tuner mit der Nadel-Anzeige",
+                    dial: "Skala",
+                    dialCap: "Ein Lineal, das unter der Marke gleitet.",
+                    dialAlt: "Tuner mit der Skala-Anzeige",
+                    color: "Farbe",
+                    colorCap: "Der ganze Bildschirm wird grün.",
+                    colorAlt: "Tuner mit der Farb-Anzeige",
+                    by: "Tuner von Bennowo",
+                    privacy: "Datenschutz",
+                    feedbackShort: "Feedback",
+                    imprint: "Impressum",
+                    projects: "Mehr Projekte",
+                },
+                fr: {
+                    github: "Open source sur GitHub",
+                    title: "Tuner — accordez votre guitare en quelques secondes",
+                    tagline: "Accordez votre guitare en quelques secondes.",
+                    storeSmall: "Télécharger dans l'",
+                    ctaTitle: "Un bug ou une idée ?",
+                    feedback: "Envoyer un avis",
+                    platforms: "Pour iPhone, iPad et Mac",
+                    gaugeLabel: "Démo en direct de l'accordeur. Appuyez pour la corde suivante.",
+                    hint: "Touchez pour la corde suivante",
+                    inTune: "Accordé",
+                    up: "monter",
+                    down: "descendre",
+                    looksTitle: "Trois façons de voir une note.",
+                    looksLede: "Choisissez celle qui se lit le mieux depuis votre position de jeu, en Minuit, Papier, Bois ou aux couleurs du système.",
+                    needle: "Aiguille",
+                    needleCap: "Le balancement classique.",
+                    needleAlt: "Tuner avec l'affichage à aiguille",
+                    dial: "Cadran",
+                    dialCap: "Une règle qui glisse sous le repère.",
+                    dialAlt: "Tuner avec l'affichage cadran",
+                    color: "Couleur",
+                    colorCap: "Tout l'écran devient vert.",
+                    colorAlt: "Tuner avec l'affichage couleur",
+                    by: "Tuner par Bennowo",
+                    privacy: "Confidentialité",
+                    feedbackShort: "Avis",
+                    imprint: "Mentions légales",
+                    projects: "Autres projets",
+                },
+                es: {
+                    github: "Código abierto en GitHub",
+                    title: "Tuner — afina tu guitarra en segundos",
+                    tagline: "Afina tu guitarra en segundos.",
+                    storeSmall: "Descárgalo en el",
+                    ctaTitle: "¿Encontraste un error o tienes una idea?",
+                    feedback: "Enviar comentarios",
+                    platforms: "Para iPhone, iPad y Mac",
+                    gaugeLabel: "Demo en vivo del afinador. Pulsa para la siguiente cuerda.",
+                    hint: "Toca para la siguiente cuerda",
+                    inTune: "Afinado",
+                    up: "subir",
+                    down: "bajar",
+                    looksTitle: "Tres formas de ver una nota.",
+                    looksLede: "Elige la que mejor se lee desde donde sostienes la guitarra, en Medianoche, Papel, Madera o los colores de tu sistema.",
+                    needle: "Aguja",
+                    needleCap: "El vaivén clásico.",
+                    needleAlt: "Tuner con la pantalla de aguja",
+                    dial: "Dial",
+                    dialCap: "Una regla que se desliza bajo la marca.",
+                    dialAlt: "Tuner con la pantalla de dial",
+                    color: "Color",
+                    colorCap: "Toda la pantalla se pone verde.",
+                    colorAlt: "Tuner con la pantalla de color",
+                    by: "Tuner de Bennowo",
+                    privacy: "Privacidad",
+                    feedbackShort: "Comentarios",
+                    imprint: "Aviso legal",
+                    projects: "Más proyectos",
+                },
+                it: {
+                    github: "Open source su GitHub",
+                    title: "Tuner — accorda la chitarra in pochi secondi",
+                    tagline: "Accorda la chitarra in pochi secondi.",
+                    storeSmall: "Scarica su",
+                    ctaTitle: "Hai trovato un bug o hai un'idea?",
+                    feedback: "Invia un feedback",
+                    platforms: "Per iPhone, iPad e Mac",
+                    gaugeLabel: "Demo dal vivo dell'accordatore. Premi per la corda successiva.",
+                    hint: "Tocca per la corda successiva",
+                    inTune: "Intonato",
+                    up: "alzare",
+                    down: "abbassare",
+                    looksTitle: "Tre modi di vedere una nota.",
+                    looksLede: "Scegli quello che leggi meglio da dove tieni la chitarra, in Mezzanotte, Carta, Legno o con i colori del sistema.",
+                    needle: "Lancetta",
+                    needleCap: "L'oscillazione classica.",
+                    needleAlt: "Tuner con la visualizzazione a lancetta",
+                    dial: "Scala",
+                    dialCap: "Un righello che scorre sotto il segno.",
+                    dialAlt: "Tuner con la visualizzazione a scala",
+                    color: "Colore",
+                    colorCap: "Tutto lo schermo diventa verde.",
+                    colorAlt: "Tuner con la visualizzazione a colore",
+                    by: "Tuner di Bennowo",
+                    privacy: "Privacy",
+                    feedbackShort: "Feedback",
+                    imprint: "Note legali",
+                    projects: "Altri progetti",
+                },
+            };
+        </script>
+        <script src="/scripts/i18n.js"></script>
+        <script>
+            // The hero gauge: a demo string is plucked out of tune and pulled in like a hand on the peg.
+            (() => {
+                const gauge = document.querySelector(".gauge");
+                const needle = gauge.querySelector(".needle");
+                const ticks = [...gauge.querySelectorAll(".tick")];
+                const note = gauge.querySelector(".note");
+                const caption = gauge.querySelector(".cents");
+                const chevrons = { up: gauge.querySelector('[data-side="up"]'), down: gauge.querySelector('[data-side="down"]') };
+                const t = (window.I18N[window.I18N_LANG] || {});
+                const words = { inTune: t.inTune || "In tune", up: t.up || "tune up", down: t.down || "tune down" };
+
+                // Standard tuning, named the way the page's language names notes (German B is H; solfège a step lower in octave).
+                const names = {
+                    de: ["E2", "A2", "D3", "G3", "H3", "E4"],
+                    fr: ["Mi1", "La1", "Ré2", "Sol2", "Si2", "Mi3"],
+                    it: ["Mi1", "La1", "Re2", "Sol2", "Si2", "Mi3"],
+                    es: ["Mi1", "La1", "Re2", "Sol2", "Si2", "Mi3"],
+                }[window.I18N_LANG] || ["E2", "A2", "D3", "G3", "B3", "E4"];
+
+                const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+                let string = 1, cents = 0, velocity = 0, inTune = true, settledAt = 0, visible = true, last = 0;
+
+                function render() {
+                    needle.setAttribute("transform", `rotate(${Math.max(-50, Math.min(50, cents))} 160 170)`);
+                    const bucket = Math.round(cents / 5);
+                    ticks.forEach((tick, i) => tick.classList.toggle("lit", !inTune && i === bucket + 10 && Math.abs(bucket) <= 6));
+                    chevrons.up.classList.toggle("lit", !inTune && cents < 0);
+                    chevrons.down.classList.toggle("lit", !inTune && cents > 0);
+                    const c = Math.round(cents);
+                    caption.textContent = inTune ? words.inTune : `${c > 0 ? "+" : "−"}${Math.abs(c)}¢ · ${c < 0 ? words.up : words.down}`;
+                }
+
+                function showString() {
+                    const [, letter, octave] = names[string].match(/^(\D+)(\d)$/);
+                    note.innerHTML = `${letter}<sub>${octave}</sub>`;
+                }
+
+                function pluck() {
+                    string = (string + 1) % names.length;
+                    showString();
+                    if (reduced) return render();
+                    cents = (Math.random() < 0.5 ? -1 : 1) * (22 + Math.random() * 22);
+                    velocity = 0;
+                    inTune = false;
+                    gauge.classList.remove("in-tune");
+                    render();
+                }
+
+                function frame(now) {
+                    const dt = Math.min(0.05, (now - last) / 1000 || 0);
+                    last = now;
+                    if (visible && !reduced) {
+                        if (!inTune) {
+                            // A damped spring towards zero, plus a little wobble that fades as it settles.
+                            velocity += (-7 * cents - 2.6 * velocity) * dt;
+                            cents += velocity * dt + (Math.random() - 0.5) * Math.min(1.2, Math.abs(cents) * 0.05);
+                            if (Math.abs(cents) <= 3 && Math.abs(velocity) < 6) {
+                                inTune = true;
+                                settledAt = now;
+                                cents *= 0.3;
+                                gauge.classList.add("in-tune");
+                            }
+                            render();
+                        } else if (now - settledAt > 2600) {
+                            pluck();
+                        }
+                    }
+                    requestAnimationFrame(frame);
+                }
+
+                gauge.addEventListener("click", pluck);
+                new IntersectionObserver(([entry]) => (visible = entry.isIntersecting)).observe(gauge);
+                showString();
+                gauge.classList.add("in-tune");
+                render();
+                if (!reduced) {
+                    setTimeout(pluck, 700);
+                    requestAnimationFrame(frame);
+                }
+            })();
+        </script>
+        <script src="/scripts/sw-register.js"></script>
+    </body>
+</html>

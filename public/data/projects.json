@@ -17,6 +17,22 @@
       "imageFit": "contain"
     },
     {
+      "id": 15,
+      "name": "Tuner",
+      "description": "Tune your guitar in seconds: the needle finds the note on its own, ticks as you get close and thumps when the string is in tune. iPhone, iPad and Mac.",
+      "image": "/apps/tuner/shots/needle.webp",
+      "technologies": [
+        "Swift",
+        "SwiftUI",
+        "AVFoundation"
+      ],
+      "links": {
+        "github": "https://github.com/BennoCrafter/GuitarTuner",
+        "live": "/apps/tuner/"
+      },
+      "imageFit": "contain"
+    },
+    {
       "id": 13,
       "name": "Screenshot Studio",
       "description": "Make App Store screenshots for iPhone, iPad and Mac, with 3D device frames, languages and a built-in MCP server for AI agents.",
