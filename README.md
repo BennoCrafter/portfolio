@@ -13,7 +13,7 @@ One endpoint, `api/feedback.js`, takes feedback for every app and posts it to Di
 
 | Form | App id |
 |---|---|
-| [bennowo.de/feedback?app=tuner](https://www.bennowo.de/feedback?app=tuner) | `tuner` |
+| [bennowo.de/feedback?app=tuna](https://www.bennowo.de/feedback?app=tuna) | `tuna` |
 | [bennowo.de/feedback?app=trackstar](https://www.bennowo.de/feedback?app=trackstar) | `trackstar` |
 | [bennowo.de/feedback](https://www.bennowo.de/feedback) | `site` |
 | [timetablemanager.app/feedback.html](https://timetablemanager.app/feedback.html) | `timetable` |
@@ -30,7 +30,7 @@ In the Vercel project for this repo, go to **Settings → Environment Variables*
 
 | Variable | Gets feedback for |
 |---|---|
-| `DISCORD_WEBHOOK_TUNER` | Tuner |
+| `DISCORD_WEBHOOK_TUNA` | Tuna |
 | `DISCORD_WEBHOOK_TRACKSTAR` | TrackStar |
 | `DISCORD_WEBHOOK_TIMETABLE` | Timetable Manager |
 | `DISCORD_WEBHOOK_SITE` | bennowo.de |
@@ -44,12 +44,12 @@ Everything that isn't secret lives in this file. The underscore keeps Vercel fro
 
 ```js
 apps: {
-    tuner: {
-        name: "Tuner",                // shown in the Discord embed and the issue footer
+    tuna: {
+        name: "Tuna",                // shown in the Discord embed and the issue footer
         color: 0xff9f43,              // embed stripe
-        channel: "TUNER",             // → env DISCORD_WEBHOOK_TUNER
+        channel: "TUNA",             // → env DISCORD_WEBHOOK_TUNA
         github: {                     // leave out for no "Create GitHub issue" link
-            repo: "BennoCrafter/GuitarTuner",
+            repo: "BennoCrafter/Tuna",
             labels: { bug: ["bug"], idea: ["enhancement"], other: [] },
             extraLabels: [],          // added to every issue, e.g. ["external-feedback-issue"]
             langLabels: [],           // languages with a lang-xx label in the repo, e.g. ["en", "de"]
@@ -69,8 +69,8 @@ Labels must already exist in the repo; GitHub skips unknown ones when it prefill
 Put the webhook variables from step 2 into a `.env` file in the project root (git-ignored); `npm start` loads it:
 
 ```sh
-DISCORD_WEBHOOK_TUNER=https://discord.com/api/webhooks/…
+DISCORD_WEBHOOK_TUNA=https://discord.com/api/webhooks/…
 DISCORD_WEBHOOK_TIMETABLE=https://discord.com/api/webhooks/…
 ```
 
-Then send something from http://localhost:3002/feedback?app=tuner. Other sites' dev servers can post here too: the Timetable site's form posts to `localhost:3002` when it runs on `localhost` or is opened as a file. Outside production, the endpoint accepts pages from `http://localhost:*`, `http://127.0.0.1:*` and file pages; the production deployment (`VERCEL_ENV=production`) refuses them. Tests stub Discord, so `npm test` needs no webhook.
+Then send something from http://localhost:3002/feedback?app=tuna. Other sites' dev servers can post here too: the Timetable site's form posts to `localhost:3002` when it runs on `localhost` or is opened as a file. Outside production, the endpoint accepts pages from `http://localhost:*`, `http://127.0.0.1:*` and file pages; the production deployment (`VERCEL_ENV=production`) refuses them. Tests stub Discord, so `npm test` needs no webhook.

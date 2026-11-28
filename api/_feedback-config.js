@@ -5,12 +5,12 @@ module.exports = {
     allowedOrigins: ["https://timetablemanager.app", "https://www.timetablemanager.app"],
 
     apps: {
-        tuner: {
-            name: "Tuner",
+        tuna: {
+            name: "Tuna",
             color: 0xff9f43,
-            channel: "TUNER",
+            channel: "TUNA",
             github: {
-                repo: "BennoCrafter/GuitarTuner",
+                repo: "BennoCrafter/Tuna",
                 labels: { bug: ["bug"], idea: ["enhancement"], other: [] },
             },
         },
