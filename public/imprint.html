@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Imprint — Bennowo</title>
+        <link rel="canonical" href="https://www.bennowo.de/imprint" />
+        <meta name="description" content="Legal notice and contact details for bennowo.de and its apps, Tuner and TrackStar." />
+        <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="stylesheet" href="/css/styles.css" />
+        <link rel="icon" href="/assets/apple-touch-icon.png" />
+        <style>
+            /* Self-hosted, so these pages send nothing to Google (they're linked from the apps and their privacy policies). */
+            @font-face {
+                font-family: "Inter";
+                src: url("/fonts/inter-latin.woff2") format("woff2");
+                font-weight: 400 800;
+                font-display: swap;
+                unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+            }
+
+            @font-face {
+                font-family: "Inter";
+                src: url("/fonts/inter-latin-ext.woff2") format("woff2");
+                font-weight: 400 800;
+                font-display: swap;
+                unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF;
+            }
+
+            .imprint {
+                max-width: 640px;
+            }
+
+            .app-chip {
+                display: inline-flex;
+                align-items: center;
+                gap: 12px;
+                font-weight: 700;
+                font-size: 18px;
+                text-decoration: none;
+            }
+
+            .app-chip img {
+                width: 44px;
+                height: 44px;
+                border-radius: 11px;
+                box-shadow: var(--shadow);
+            }
+
+            .imprint h1 {
+                margin: 24px 0 32px;
+                font-size: clamp(44px, 9vw, 72px);
+                font-weight: 800;
+                letter-spacing: -0.04em;
+                line-height: 1;
+            }
+
+            .imprint h2 {
+                margin: 32px 0 8px;
+                font-size: 15px;
+                font-weight: 600;
+                color: var(--muted);
+            }
+
+            .imprint address {
+                font-style: normal;
+                font-size: 18px;
+                line-height: 1.6;
+            }
+
+            .imprint a {
+                color: var(--accent);
+            }
+
+            .langs {
+                margin-top: 32px;
+            }
+
+            .langs select {
+                appearance: none;
+                padding: 8px 34px 8px 14px;
+                border: 1px solid var(--border);
+                border-radius: 999px;
+                background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%237a6458' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 13px center / 11px;
+                color: var(--text);
+                font: 500 14px "Inter", system-ui, sans-serif;
+                cursor: pointer;
+            }
+        </style>
+    </head>
+    <body>
+        <nav>
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="/about">About</a></li>
+                <li><a href="/projects">Projects</a></li>
+            </ul>
+        </nav>
+
+        <main class="page imprint">
+            <a class="app-chip" id="app-chip" href="/" hidden><img id="app-icon" src="/assets/apple-touch-icon.png" alt="" /><span id="app-name"></span></a>
+            <h1 data-i18n="h1">Imprint</h1>
+
+            <h2 data-i18n="responsible">Responsible for this site and its apps</h2>
+            <address>
+                Benno Productions<br />Baumeister<br />
+                John-Skilton-Straße 8<br />97074 Würzburg
+            </address>
+
+            <h2 data-i18n="represented">Represented by</h2>
+            <address>Dr. Joachim Baumeister</address>
+
+            <h2 data-i18n="contact">Contact</h2>
+            <address><a href="mailto:timetablemanager.contact@gmail.com">timetablemanager.contact@gmail.com</a></address>
+
+            <div class="langs" data-lang-switch aria-label="Language"></div>
+        </main>
+
+        <footer>© 2026 Bennowo · <a href="/feedback" id="feedback-link" data-i18n="feedback">Feedback</a></footer>
+
+        <script>
+            window.I18N = {
+                de: {
+                    title: "Impressum — Bennowo",
+                    h1: "Impressum",
+                    responsible: "Verantwortlich für diese Website und ihre Apps",
+                    represented: "Vertreten durch",
+                    contact: "Kontakt",
+                    feedback: "Feedback",
+                },
+            };
+        </script>
+        <script src="/scripts/i18n.js"></script>
+        <script>
+            (() => {
+                // ?app= puts the app's icon on top, so people arriving from Tuner or TrackStar know they're in the right place.
+                const APPS = {
+                    tuner: { name: "Tuner", icon: "/apps/tuner/icon.png", home: "/apps/tuner/", color: "#c2410c" },
+                    trackstar: { name: "TrackStar", icon: "/apps/trackstar/icon.png", home: "/apps/trackstar/", color: "#a15c07" },
+                };
+                const id = new URLSearchParams(location.search).get("app");
+                const app = APPS[id];
+                if (!app) return;
+                const chip = document.getElementById("app-chip");
+                chip.hidden = false;
+                chip.href = app.home;
+                chip.style.color = app.color;
+                document.getElementById("app-icon").src = app.icon;
+                document.getElementById("app-name").textContent = app.name;
+                document.getElementById("feedback-link").href = `/feedback?app=${id}`;
+            })();
+        </script>
+        <script src="/scripts/sw-register.js"></script>
+    </body>
+</html>

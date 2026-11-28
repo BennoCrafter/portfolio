@@ -19,6 +19,12 @@ app.put("/api/projects", localOnly, express.json({ limit: "1mb" }), (req, res) =
   res.sendStatus(204);
 });
 
+app.all("/api/feedback", express.json({ limit: "16kb" }), require("./api/feedback"));
+
+for (const { source, destination } of require("./vercel.json").redirects) {
+    app.get(source, (req, res) => res.redirect(308, destination));
+}
+
 app.use(express.static(path.join(__dirname, "public"), { extensions: ["html"] }));
 
 app.use((req, res) => {

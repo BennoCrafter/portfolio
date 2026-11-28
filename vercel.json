@@ -1,3 +1,7 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/apps/tuner/feedback", "destination": "/feedback?app=tuner" },
+    { "source": "/apps/trackstar/imprint", "destination": "/imprint?app=trackstar" }
+  ]
 }

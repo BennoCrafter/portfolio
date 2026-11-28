@@ -1,4 +1,4 @@
-const CACHE = "bennowo-v12";
+const CACHE = "bennowo-v13";
 const SHELL = [
     "/",
     "/about",
