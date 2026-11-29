@@ -10,15 +10,21 @@
         <link rel="apple-touch-icon" href="/apps/tuna/icon.png" />
         <link rel="preload" href="/apps/tuna/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin />
         <link rel="stylesheet" href="/apps/tuna/tuna.css" />
-        <meta name="theme-color" content="#0b0e14" />
+        <meta name="theme-color" content="#ece3d2" />
+        <link rel="stylesheet" href="/css/app-bar.css" />
     </head>
     <body>
+        <header class="app-bar">
+            <div>
+                <a class="app-bar-brand" href="/apps/tuna/" data-keep-lang><img src="/apps/tuna/icon.png" alt="" />Tuna</a>
+                <nav aria-label="Main">
+                    <div class="langs" data-lang-switch aria-label="Language"></div>
+                    <a class="wide-only" href="/projects">bennowo.de</a>
+                    <a class="app-bar-cta" href="https://apps.apple.com/app/id6840193992">App Store</a>
+                </nav>
+            </div>
+        </header>
         <div class="wrap">
-            <header class="bar">
-                <a class="brand" href="/apps/tuna/" data-keep-lang><img src="/apps/tuna/icon.png" alt="" />Tuna</a>
-                <div class="langs" data-lang-switch aria-label="Language"></div>
-                <a class="home" href="/projects">bennowo.de</a>
-            </header>
 
             <main class="legal">
                 <h1 data-i18n="h1">Privacy</h1>
@@ -131,6 +137,7 @@
             };
         </script>
         <script src="/scripts/i18n.js"></script>
+        <script src="/scripts/app-bar.js"></script>
         <script src="/scripts/sw-register.js"></script>
     </body>
 </html>

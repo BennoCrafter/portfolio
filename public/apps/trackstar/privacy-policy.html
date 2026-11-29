@@ -10,13 +10,18 @@
         <link rel="apple-touch-icon" href="/apps/trackstar/icon.png" />
         <link rel="stylesheet" href="/apps/trackstar/trackstar.css" />
         <meta name="theme-color" content="#1F1B2E" />
+        <link rel="stylesheet" href="/css/app-bar.css" />
     </head>
     <body>
-        <nav>
-            <a href="/">Home</a>
-            <a href="/about">About</a>
-            <a href="/projects">Projects</a>
-        </nav>
+        <header class="app-bar">
+            <div>
+                <a class="app-bar-brand" href="/apps/trackstar/"><img src="/apps/trackstar/icon.png" alt="" />TrackStar</a>
+                <nav aria-label="Main">
+                    <a class="wide-only" href="/projects">bennowo.de</a>
+                    <span class="app-bar-cta soon">App Store · soon</span>
+                </nav>
+            </div>
+        </header>
 
         <main class="legal">
             <h1>Privacy Policy</h1>
@@ -51,6 +56,7 @@
             2026 · <a href="/">Bennowo</a> · <a href="/apps/trackstar/privacy-policy">Privacy</a> · <a href="/imprint?app=trackstar">Imprint</a>
         </footer>
 
+        <script src="/scripts/app-bar.js"></script>
         <script src="/scripts/sw-register.js"></script>
     </body>
 </html>

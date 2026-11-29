@@ -206,6 +206,12 @@
                 font-weight: 500;
             }
 
+            .status a {
+                color: inherit;
+                text-underline-offset: 3px;
+                overflow-wrap: anywhere;
+            }
+
             .hp {
                 position: absolute;
                 left: -10000px;
@@ -292,7 +298,7 @@
                 <a id="back" href="/" data-i18n="back">Back</a>
             </div>
 
-            <p class="note" data-i18n="note">No name or email needed. Your message, the app's name and your language are sent to Discord.</p>
+            <p class="note" data-i18n="note">Your message, the app's name and your language are sent to Discord.</p>
             <div class="langs" data-lang-switch aria-label="Language"></div>
         </main>
 
@@ -313,10 +319,11 @@
                     send: "Senden",
                     sending: "Wird gesendet…",
                     failed: "Das hat gerade nicht geklappt. Versuch es bitte gleich noch einmal.",
+                    mail: "Oder schick sie per E-Mail an",
                     thanksT: "Danke!",
                     thanksP: "Deine Nachricht ist unterwegs. Es gibt keine E-Mail zum Antworten, aber sie wird gelesen.",
                     back: "Zurück",
-                    note: "Kein Name und keine E-Mail nötig. Deine Nachricht, der Name der App und deine Sprache werden an Discord gesendet.",
+                    note: "Deine Nachricht, der Name der App und deine Sprache werden an Discord gesendet.",
                     imprint: "Impressum",
                 },
                 fr: {
@@ -332,10 +339,11 @@
                     send: "Envoyer",
                     sending: "Envoi…",
                     failed: "L'envoi n'a pas fonctionné. Réessayez dans un instant.",
+                    mail: "Ou envoyez-le par e-mail à",
                     thanksT: "Merci !",
                     thanksP: "Votre message est parti. Il n'y a pas d'e-mail pour répondre, mais il sera lu.",
                     back: "Retour",
-                    note: "Ni nom ni e-mail. Votre message, le nom de l'app et votre langue sont envoyés sur Discord.",
+                    note: "Votre message, le nom de l'app et votre langue sont envoyés sur Discord.",
                     imprint: "Mentions légales",
                 },
                 es: {
@@ -351,10 +359,11 @@
                     send: "Enviar",
                     sending: "Enviando…",
                     failed: "No se pudo enviar ahora. Inténtalo de nuevo en un momento.",
+                    mail: "O envíalo por correo a",
                     thanksT: "¡Gracias!",
                     thanksP: "Tu mensaje va en camino. No hay correo para responder, pero se lee.",
                     back: "Volver",
-                    note: "Sin nombre ni correo. Tu mensaje, el nombre de la app y tu idioma se envían a Discord.",
+                    note: "Tu mensaje, el nombre de la app y tu idioma se envían a Discord.",
                     imprint: "Aviso legal",
                 },
                 it: {
@@ -370,10 +379,11 @@
                     send: "Invia",
                     sending: "Invio…",
                     failed: "Invio non riuscito. Riprova tra un momento.",
+                    mail: "Oppure invialo via email a",
                     thanksT: "Grazie!",
                     thanksP: "Il tuo messaggio è in viaggio. Non c'è un'email per rispondere, ma viene letto.",
                     back: "Indietro",
-                    note: "Niente nome né email. Il tuo messaggio, il nome dell'app e la tua lingua vengono inviati a Discord.",
+                    note: "Il tuo messaggio, il nome dell'app e la tua lingua vengono inviati a Discord.",
                     imprint: "Note legali",
                 },
             };
@@ -390,7 +400,8 @@
                 const appId = APPS[params.get("app")] ? params.get("app") : "site";
                 const app = APPS[appId];
                 const lang = window.I18N_LANG;
-                const t = { sending: "Sending…", failed: "That didn't go through. Please try again in a moment.", ...window.I18N[lang] };
+                const t = { sending: "Sending…", failed: "That didn't go through. Please try again in a moment.", mail: "Or send it by email to", ...window.I18N[lang] };
+                const MAIL = "timetablemanager.contact@gmail.com";
 
                 const langQuery = lang === "en" ? "" : `?lang=${lang}`;
                 if (app) {
@@ -424,6 +435,7 @@
                     button.textContent = t.sending;
                     status.textContent = "";
                     try {
+                        if (params.has("fail")) throw new Error("?fail"); // test the error state: /feedback?fail
                         const res = await fetch("/api/feedback", {
                             method: "POST",
                             headers: { "Content-Type": "application/json" },
@@ -434,7 +446,13 @@
                         document.getElementById("thanks").hidden = false;
                         document.getElementById("thanks").querySelector("h2").focus?.();
                     } catch {
-                        status.textContent = t.failed;
+                        // Offer email instead, with the message already filled in so nothing is lost.
+                        const subject = `Feedback: ${app ? app.name : "bennowo.de"} (${type})`;
+                        const mail = Object.assign(document.createElement("a"), {
+                            href: `mailto:${MAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message.value)}`,
+                            textContent: MAIL,
+                        });
+                        status.replaceChildren(`${t.failed} ${t.mail} `, mail, ".");
                         button.classList.remove("sending");
                         button.textContent = label;
                         update();

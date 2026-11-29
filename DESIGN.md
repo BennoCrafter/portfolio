@@ -14,15 +14,21 @@ colors:
   glow-coral: "#ee7d52"
   app-tuna-on-cream: "#c2410c"
   app-trackstar-on-cream: "#a15c07"
-  tuna-midnight: "#0b0e14"
-  tuna-raised: "#121722"
-  tuna-ink: "#f2f4f8"
-  tuna-muted: "#9aa3b2"
-  tuna-tick: "#4b5363"
-  tuna-line: "rgba(242, 244, 248, 0.09)"
-  tuna-orange: "#ff9f43"
-  tuna-orange-deep: "#f2661b"
-  tuna-in-tune: "#34d399"
+  tuna-paper: "#ece3d2"
+  tuna-raised: "#e1d6c2"
+  tuna-ink: "#1c1c1e"
+  tuna-muted: "#5f584d"
+  tuna-tick: "#bdb2a0"
+  tuna-line: "rgba(28, 28, 30, 0.1)"
+  tuna-orange: "#d9500a"
+  tuna-orange-deep: "#ad3a0a"
+  tuna-in-tune: "#1d6b2e"
+  studio-canvas: "#141416"
+  studio-raised: "#222226"
+  studio-ink: "#f4f4f5"
+  studio-muted: "#9b9ba3"
+  studio-blue: "#1f6fe5"
+  studio-blue-text: "#5b9bff"
 typography:
   display:
     fontFamily: "Inter, system-ui, -apple-system, sans-serif"
@@ -51,6 +57,10 @@ typography:
     fontFamily: "Inter, system-ui, -apple-system, sans-serif"
     fontSize: "14px"
     fontWeight: 500
+  tuna-wordmark:
+    fontFamily: "Fredoka, ui-rounded, SF Pro Rounded, Nunito, sans-serif"
+    fontWeight: 700
+    letterSpacing: "-0.01em"
   tuna-display:
     fontFamily: "ui-rounded, SF Pro Rounded, Nunito, system-ui, sans-serif"
     fontSize: "clamp(3.4rem, 7vw, 5.4rem)"
@@ -142,7 +152,7 @@ components:
     rounded: "{rounded.card}"
   tuna-store-badge:
     backgroundColor: "{colors.tuna-ink}"
-    textColor: "{colors.tuna-midnight}"
+    textColor: "{colors.tuna-paper}"
     rounded: "{rounded.tuna-control}"
     padding: "11px 22px 11px 18px"
   tuna-button-ghost:
@@ -154,7 +164,7 @@ components:
     textColor: "{colors.tuna-ink}"
   tuna-lang-current:
     backgroundColor: "{colors.tuna-orange}"
-    textColor: "{colors.tuna-midnight}"
+    textColor: "{colors.tuna-paper}"
     rounded: "{rounded.small}"
     padding: "6px 8px"
 ---
@@ -167,13 +177,13 @@ components:
 
 The site has two kinds of visual world and keeps them apart on purpose. The portfolio itself (home, about, projects, 404, and the shared feedback and imprint pages) is warm and personal: a cream ground lit by two soft peach-and-coral glows in the corners, Inter set heavy and tight, one rust accent, a floating frosted pill for navigation, and small springy jokes (letters that hop, avatars that spin, project cards that tilt like stickers). It reads like a person, not a template.
 
-Each app under `/apps/<app>/` instead wears its own app's world, so a visitor arriving from the App Store or from inside the app recognises it at once. Tuna (the newest) is midnight with the icon's orange, a rounded face, thin round-capped tick marks as its line language, and the app's own needle gauge running live as the hero. TrackStar (`public/apps/trackstar/trackstar.css`) is the precedent: black, amber glow, frosted panels, ui-rounded headings. App sub-sites link back to the portfolio but do not borrow its palette, and the portfolio never borrows theirs, except through the one controlled bridge described under Colors.
+Each app under `/apps/<app>/` instead wears its own app's world, so a visitor arriving from the App Store or from inside the app recognises it at once. Tuna is the app's Paper theme (a warm cream, flat: no grain, no glow) with the icon's orange, a rounded face, thin round-capped tick marks as its line language, and the app's own needle gauge running live as the hero. TrackStar (`public/apps/trackstar/trackstar.css`) is the precedent: black, amber glow, frosted panels, ui-rounded headings. Screenshot Studio is the editor's dotted canvas (dark grey, faint dot grid) with the icon's blue and the system font. All three share one floating header (`/css/app-bar.css`, see Navigation), each in its own colours. App sub-sites link back to the portfolio but do not borrow its palette, and the portfolio never borrows theirs, except through the one controlled bridge described under Colors.
 
-Both worlds share the same plumbing: one static HTML file per page, English in the HTML, other languages in an inline `window.I18N` dictionary applied by `public/scripts/i18n.js`, with a small uppercase language switcher (EN / DE / …) that keeps the rest of the query string.
+Both worlds share the same plumbing: one static HTML file per page, English in the HTML, other languages in an inline `window.I18N` dictionary applied by `public/scripts/i18n.js`, with a small language select (EN / DE / …) that keeps the rest of the query string.
 
 **Key Characteristics:**
 - Two worlds: warm cream portfolio; per-app dark worlds under `/apps/<app>/`.
-- One accent per world: rust on cream; orange on midnight (plus green reserved for "in tune").
+- One accent per world: rust on cream; orange on paper; blue on the Studio canvas (plus green reserved for "in tune").
 - Heavy, tightly tracked headings (800-900, about -0.03em to -0.04em) in both worlds.
 - Soft, diffuse depth; nothing hard-edged.
 - Springy motion on the portfolio (overshooting cubic-bezier), calm ease-out in Tuna; all motion off under reduced motion.
@@ -181,11 +191,11 @@ Both worlds share the same plumbing: one static HTML file per page, English in t
 
 ## Colors
 
-The portfolio is warm cream and cocoa with a single rust voice; Tuna is cool midnight with a single orange voice and a green that means only one thing.
+The portfolio is warm cream and cocoa with a single rust voice; Tuna is warm paper with a single orange voice and a green that means only one thing.
 
 ### Primary
 - **Rust** (rust): the portfolio's one accent. Focus rings, the primary pill button (Zap, Send), the hovered hop-letter, list bullets, the typing caret, links on the imprint.
-- **Tuna Orange** (tuna-orange): Tuna's accent. The needle, the lit approach tick, lit chevrons, the tagline, feature line icons, the current language, legal-page links, text selection (at 35%).
+- **Tuna Orange** (tuna-orange): Tuna's accent (the deeper tuna-orange-deep carries white text on buttons and colours small links). The needle, the lit approach tick, lit chevrons, the tagline, feature line icons, the current language, legal-page links, text selection (at 35%).
 
 ### Secondary
 - **In-Tune Green** (tuna-in-tune): Tuna only, and only for the in-tune state: needle, zero tick, note letter, cents caption, and the one-ring "thump" when the string lands.
@@ -200,13 +210,13 @@ The portfolio is warm cream and cocoa with a single rust voice; Tuna is cool mid
 - **Cocoa Ink** (ink-cocoa): text and headings.
 - **Muted Clay** (muted-clay): secondary text, idle nav links, footer.
 - **Rust Wash** (rust-soft): current nav item and current language background, underline under the highlighted word on home.
-- **Midnight** (tuna-midnight): Tuna ground, with one orange-deep glow (tuna-orange-deep at 16%) top-right.
-- **Raised Midnight** (tuna-raised): ghost-button hover, screenshot placeholder.
+- **Paper** (tuna-paper): Tuna ground, the app's Paper theme (`Theme.swift`) deepened to a warm cream so it never reads as white. Flat: no grain, no glow.
+- **Raised Paper** (tuna-raised): ghost-button hover, language select, screenshot placeholder.
 - **Tuna Ink / Muted / Tick** (tuna-ink, tuna-muted, tuna-tick): text, secondary text, idle tick marks and chevrons.
 - **Hairline** (tuna-line): dividers, footer rule, outline of the "soon" store badge and screenshot frames.
 
 ### Named Rules
-**The One Voice Rule.** Each world has exactly one accent hue. Rust on cream, orange on midnight. Don't introduce a second decorative accent in either.
+**The One Voice Rule.** Each world has exactly one accent hue. Rust on cream, orange on paper, blue on the Studio canvas. Don't introduce a second decorative accent in either.
 
 **The Green Means Tuned Rule.** In Tuna, tuna-in-tune appears only when the note is in tune. Never as a success colour, a badge, or decoration.
 
@@ -215,6 +225,7 @@ The portfolio is warm cream and cocoa with a single rust voice; Tuna is cool mid
 ## Typography
 
 **Portfolio Font:** Inter (system-ui, -apple-system, sans-serif fallback). Self-hosted from `public/fonts/` (400-800) on feedback and imprint.
+**Tuna Wordmark:** Fredoka 700 (self-hosted), only where the name "Tuna" is shown: hero title and header brand.
 **Tuna Font:** ui-rounded / SF Pro Rounded, the app's own face, with self-hosted Nunito (400-800, `public/apps/tuna/fonts/`) everywhere else, then system-ui.
 
 **Character:** Inter set heavy and tight gives the portfolio a confident, friendly shout; the rounded face makes Tuna feel like the iOS app it advertises.
@@ -247,7 +258,7 @@ Breakpoints in use: 768px (portfolio), 860px and 520px (Tuna).
 
 ## Elevation & Depth
 
-Both worlds use soft, diffuse, ambient shadows and glows; nothing is offset or hard-edged. The portfolio has one shared shadow token used on the nav, avatars, chip-icons and the textarea, and shows it on project cards only on hover. Tuna is otherwise flat on midnight, with depth coming from the corner glow and deep drop shadows under the icon and phone screenshots.
+Both worlds use soft, diffuse, ambient shadows and glows; nothing is offset or hard-edged. The portfolio has one shared shadow token used on the nav, avatars, chip-icons and the textarea, and shows it on project cards only on hover. Tuna is otherwise flat on paper, with depth coming from deep drop shadows under the icon and phone screenshots.
 
 ### Shadow Vocabulary
 - **Portfolio ambient** (`box-shadow: 0 1px 2px rgba(43, 29, 22, 0.04), 0 8px 24px rgba(43, 29, 22, 0.07)`): nav pill, avatars, app-chip icon, textarea, hovered project cards.
@@ -256,7 +267,7 @@ Both worlds use soft, diffuse, ambient shadows and glows; nothing is offset or h
 - **Tuna device** (`box-shadow: 0 0 0 1px rgba(242,244,248,0.09), 0 30px 60px -30px rgba(0, 0, 0, 0.9)`): phone screenshots.
 
 ### Named Rules
-**The Glow, Not Gradient Rule.** Page backgrounds carry one or two large, low-opacity radial glows in the world's accent family, fixed at the top corners. Never a full-bleed linear gradient behind content.
+**The Glow, Not Gradient Rule.** Page backgrounds carry one or two large, low-opacity radial glows in the world's accent family, fixed at the top corners. Never a full-bleed linear gradient behind content. An app world may add one quiet texture from its app: Screenshot Studio's dot grid. Tuna has neither glow nor texture.
 
 ## Shapes
 
@@ -267,8 +278,8 @@ Generously round. On the portfolio: pills (999px) for nav, nav links, buttons an
 ### Buttons
 - **Shape:** full pill (999px) on the portfolio; 14px on Tuna.
 - **Primary (portfolio):** rust fill, white 600 text, 10px 22px (Zap) or 13px 28px (Send). Hover brightens or lifts 1px; active scales to 0.96. On `?app=` pages the fill is the app's on-cream accent.
-- **Store badge (Tuna):** ink fill, midnight text, Apple glyph plus a two-line label. While the App Store ID is a placeholder it renders as the "soon" variant: transparent with a hairline inset ring, never a dead link.
-- **Ghost (Tuna):** muted text, no fill; hover raises to the raised-midnight fill and ink text.
+- **Store badge (Tuna):** ink fill, paper text, Apple glyph plus a two-line label. While the App Store ID is a placeholder it renders as the "soon" variant: transparent with a hairline inset ring, never a dead link.
+- **Ghost (Tuna):** muted text, no fill; hover raises to the raised-paper fill and ink text.
 
 ### Chips
 - **Style:** feedback type choices are white pills with a blush border, muted 600 text and a 16px round-capped line icon.
@@ -288,7 +299,7 @@ Generously round. On the portfolio: pills (999px) for nav, nav links, buttons an
 
 ### Navigation
 - **Portfolio:** a fixed, centred, frosted pill 16px from the top: white at 75% over a 12px blur, blush border, ambient shadow. Links are muted 14px/500 pills; hover goes to ink; current page gets the rust wash.
-- **Tuna:** a plain top bar: icon and name on the left, uppercase language switcher (current language in an orange 8px pill with midnight text), and a muted "bennowo.de" link that hides under 520px.
+- **App header (all app sub-sites):** `/css/app-bar.css` + `/scripts/app-bar.js`. A fixed pill 12px from the top, as wide as the content: barely tinted with a faint inset ring at the top of the page, frosted (20px blur, 62% tint, soft drop) once the page scrolls. Left: icon (24px) and app name. Right: muted links (language, "bennowo.de"; `.wide-only` ones hide under 520px) and one pill button in the app's accent (Download / App Store), or its outlined `.soon` state when there's no store listing. Each app sets `--bar-tint`, `--bar-muted`, `--bar-accent`, `--bar-on-accent`; content below starts about 96px down to clear it.
 - **Language switcher (both):** generated by `i18n.js` from the page's dictionary; carries `?app=` and other params along.
 
 ### Live Needle Gauge (Tuna signature)
@@ -300,7 +311,7 @@ Big headings are split into letters by `hop.js`; each letter hops up 0.18em with
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep one accent per world: rust (rust) on cream, orange (tuna-orange) on midnight.
+- **Do** keep one accent per world: rust (rust) on cream, orange (tuna-orange) on paper, blue (studio-blue) on the Studio canvas.
 - **Do** give every new app its own sub-site under `/apps/<app>/` in that app's own colours and face, linked back to `/projects`, with TrackStar and Tuna as precedent.
 - **Do** put the app's icon, name and on-cream accent on top of shared portfolio pages through `?app=`, and keep the cream world underneath.
 - **Do** self-host fonts on every page an app or privacy policy links to.
@@ -311,6 +322,6 @@ Big headings are split into letters by `hop.js`; each letter hops up 0.18em with
 ### Don't:
 - **Don't** use tuna-in-tune for anything except the in-tune state.
 - **Don't** put an app's native accent (tuna-orange, TrackStar amber) on cream as text or behind white text; use its on-cream variant.
-- **Don't** bring the portfolio's cream ground or rust accent into an app sub-site, or an app's dark ground into the portfolio. (A sub-site may reuse the pill nav's shape in its own colours, as TrackStar does.)
+- **Don't** bring the portfolio's cream ground or rust accent into an app sub-site, or an app's dark ground into the portfolio. (Sub-sites use the shared app header in their own colours.)
 - **Don't** link the App Store badge to a placeholder ID; keep the "soon" variant until the ID exists.
 - **Don't** use hard offset shadows; depth is soft and ambient in both worlds.

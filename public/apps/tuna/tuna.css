@@ -1,4 +1,4 @@
-/* Tuna — the app's own look: midnight ground, the icon's orange, green only for "in tune". */
+/* Tuna — the app's own look: its Paper theme, the icon's orange, green only for "in tune". */
 
 @font-face {
     font-family: "Fredoka";
@@ -24,19 +24,28 @@
 }
 
 :root {
-    --ground: #0b0e14;
-    --raised: #121722;
-    --ink: #f2f4f8;
-    --muted: #9aa3b2;
-    --tick: #4b5363;
-    --line: rgba(242, 244, 248, 0.09);
-    --accent: #ff9f43;
-    --accent-deep: #f2661b;
-    --tune: #34d399;
+    /* The app's Paper theme (Theme.swift), its ground deepened to a warmer cream so the page isn't
+       near-white. Muted, small-text orange and green are darkened to pass contrast on it. */
+    --ground: #ece3d2;
+    --raised: #e1d6c2;
+    --ink: #1c1c1e;
+    --muted: #5f584d;
+    --tick: #bdb2a0;
+    --line: rgba(28, 28, 30, 0.1);
+    --accent: #d9500a;
+    --accent-deep: #ad3a0a;
+    --tune: #1d6b2e;
+    --shadow: rgba(60, 40, 20, 0.28);
+    --bar-tint: 236, 227, 210;
+    --bar-muted: var(--muted);
+    --bar-accent: var(--accent-deep);
+    --bar-on-accent: #fff;
+    --bar-ring: rgba(28, 28, 30, 0.08);
+    --bar-shadow: rgba(60, 40, 20, 0.25);
     /* SF Rounded on Apple devices, the app's own face; Nunito everywhere else. */
     --round: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-    color-scheme: dark;
+    color-scheme: light;
 }
 
 * {
@@ -50,10 +59,7 @@ html {
 
 body {
     margin: 0;
-    background:
-        radial-gradient(70rem 40rem at 78% -12rem, rgba(242, 102, 27, 0.16), transparent 65%),
-        var(--ground);
-    background-repeat: no-repeat;
+    background: var(--ground);
     color: var(--ink);
     font: 17px/1.6 var(--round);
     -webkit-font-smoothing: antialiased;
@@ -81,33 +87,7 @@ a {
     margin: 0 auto;
 }
 
-/* ---------- Header ---------- */
-
-.bar {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    padding: 22px 0;
-}
-
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-weight: 700;
-    font-size: 1.05rem;
-    text-decoration: none;
-}
-
-.brand img {
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
-}
-
-.langs {
-    margin-left: auto;
-}
+/* ---------- Header (the bar itself is /css/app-bar.css) ---------- */
 
 /* The language picker: a native select, dressed as one of the page's rounded controls. */
 .langs select {
@@ -115,7 +95,7 @@ a {
     padding: 7px 32px 7px 14px;
     border: 1px solid var(--line);
     border-radius: 8px;
-    background: var(--raised) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%239aa3b2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center / 11px;
+    background: var(--raised) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%235f584d' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center / 11px;
     color: var(--ink);
     font: 600 0.88rem var(--round);
     cursor: pointer;
@@ -125,16 +105,6 @@ a {
     border-color: var(--tick);
 }
 
-.home {
-    color: var(--muted);
-    font-size: 0.9rem;
-    text-decoration: none;
-}
-
-.home:hover {
-    color: var(--ink);
-}
-
 /* ---------- Hero ---------- */
 
 .hero {
@@ -142,15 +112,15 @@ a {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     align-items: center;
     gap: 48px;
-    min-height: calc(100svh - 90px);
-    padding: 24px 0 72px;
+    min-height: 100svh;
+    padding: 96px 0 72px;
 }
 
 .icon {
     width: 92px;
     height: 92px;
     border-radius: 22px;
-    box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.8);
+    box-shadow: 0 18px 36px -14px var(--shadow);
 }
 
 h1 {
@@ -163,7 +133,7 @@ h1 {
 
 /* The app's wordmark face, only where the name "Tuna" is shown. */
 .hero h1,
-.brand {
+.app-bar-brand {
     font-family: "Fredoka", var(--round);
     font-weight: 700;
     letter-spacing: -0.01em;
@@ -178,7 +148,6 @@ h1 {
     color: var(--accent);
     text-wrap: balance;
 }
-
 
 .actions {
     display: flex;
@@ -215,7 +184,6 @@ h1 {
     font-weight: 700;
     letter-spacing: -0.01em;
 }
-
 
 .ghost {
     display: inline-flex;
@@ -442,7 +410,7 @@ h2 {
     background: var(--raised);
     box-shadow:
         0 0 0 1px var(--line),
-        0 30px 60px -30px rgba(0, 0, 0, 0.9);
+        0 30px 60px -30px var(--shadow);
 }
 
 /* The middle phone sits lower, so the row reads as three different looks, not a template grid. */
@@ -478,12 +446,12 @@ h2 {
 .cta-button {
     padding: 15px 30px;
     border-radius: 14px;
-    background: var(--accent);
-    color: var(--ground);
+    background: var(--accent-deep);
+    color: #fff;
     font-weight: 700;
     font-size: 1.05rem;
     text-decoration: none;
-    box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.9);
+    box-shadow: 0 14px 30px -16px var(--shadow);
     transition: transform 0.2s var(--ease-out), filter 0.2s var(--ease-out);
 }
 
@@ -496,7 +464,7 @@ h2 {
 
 .legal {
     max-width: 68ch;
-    padding: 56px 0 96px;
+    padding: 130px 0 96px;
 }
 
 .legal h1 {
@@ -522,7 +490,7 @@ h2 {
 }
 
 .legal a {
-    color: var(--accent);
+    color: var(--accent-deep);
 }
 
 /* ---------- Footer ---------- */
@@ -558,9 +526,8 @@ footer a:hover {
         grid-template-columns: minmax(0, 1fr);
         gap: 24px;
         min-height: 0;
-        padding-top: 16px;
+        padding-top: 88px;
     }
-
 
     .phones {
         grid-template-columns: repeat(3, 72%);
@@ -584,18 +551,10 @@ footer a:hover {
 }
 
 @media (max-width: 520px) {
-    .home {
-        display: none;
-    }
-
     /* The gauge's readout has to make the first screen on a phone, so the pitch above it tightens. */
-    .bar {
-        padding: 14px 0;
-    }
-
     .hero {
         gap: 4px;
-        padding-top: 4px;
+        padding-top: 84px;
     }
 
     /* On a phone everything stacks on one axis, under the centered gauge. */
@@ -633,7 +592,6 @@ footer a:hover {
         margin: 8px 0 20px;
     }
 
-
     .platforms {
         margin-top: 12px;
     }
@@ -658,7 +616,6 @@ footer a:hover {
     footer .by {
         grid-column: 1 / -1;
     }
-
 
 }
 

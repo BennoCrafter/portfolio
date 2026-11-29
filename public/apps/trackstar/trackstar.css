@@ -7,6 +7,10 @@
     --line: rgba(255, 255, 255, 0.12);
     --panel: rgba(255, 255, 255, 0.1);
     --accent: #FFB020;
+    --bar-tint: 20, 20, 20;
+    --bar-muted: var(--muted);
+    --bar-accent: var(--accent);
+    --bar-on-accent: #000;
 }
 
 * {
@@ -35,42 +39,10 @@ a {
     color: inherit;
 }
 
-/* same floating pill as the portfolio nav, in TrackStar colors */
-nav {
-    position: sticky;
-    top: 16px;
-    z-index: 1000;
-    display: flex;
-    gap: 4px;
-    width: fit-content;
-    margin: 16px auto 0;
-    padding: 6px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: rgba(20, 20, 20, 0.6);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-}
-
-nav a {
-    padding: 8px 16px;
-    border-radius: 999px;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--muted);
-    text-decoration: none;
-    transition: color 0.15s ease;
-}
-
-nav a:hover {
-    color: var(--accent);
-}
-
 main {
     max-width: 640px;
     margin: 0 auto;
-    padding: 30px 16px 40px;
+    padding: 96px 16px 40px; /* clears the fixed header (/css/app-bar.css) */
 }
 
 header {
