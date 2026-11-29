@@ -418,6 +418,10 @@
                 const status = document.getElementById("status");
                 const button = form.querySelector(".send");
                 const count = document.getElementById("count");
+                const preset = [...form.elements.type].find((radio) => radio.value === params.get("type"));
+                if (preset) preset.checked = true;
+                message.value = params.get("message") ?? "";
+                count.textContent = message.value.length;
                 const ready = () => Boolean(form.elements.type.value && message.value.trim());
                 const update = () => (button.disabled = !ready());
                 message.addEventListener("input", () => (count.textContent = message.value.length));
