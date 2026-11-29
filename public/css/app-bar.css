@@ -1,0 +1,105 @@
+/* Floating header shared by the app sub-sites (/apps/*): barely there at the top, frosted once content
+   scrolls under it (/scripts/app-bar.js adds .scrolled). Each app sets these in its own :root:
+   --bar-tint (r, g, b of its ground), --bar-muted, --bar-accent, --bar-on-accent, and on light pages
+   --bar-ring and --bar-shadow (defaults suit dark pages). Text colour is the page's. */
+
+.app-bar {
+    position: fixed;
+    inset: 12px 0 auto;
+    z-index: 10;
+    pointer-events: none;
+}
+
+.app-bar > div {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: min(1120px, 100% - 24px);
+    margin: 0 auto;
+    padding: 8px 8px 8px 16px;
+    border-radius: 999px;
+    background: rgba(var(--bar-tint), 0.25);
+    box-shadow: inset 0 0 0 1px var(--bar-ring, rgba(255, 255, 255, 0.06));
+    transition: background 0.35s ease, box-shadow 0.35s ease;
+}
+
+.scrolled .app-bar > div {
+    background: rgba(var(--bar-tint), 0.62);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    backdrop-filter: blur(20px) saturate(1.6);
+    box-shadow: inset 0 0 0 1px var(--bar-ring, rgba(255, 255, 255, 0.08)), 0 16px 40px -18px var(--bar-shadow, rgba(0, 0, 0, 0.8));
+}
+
+.app-bar a {
+    text-decoration: none;
+}
+
+.app-bar a:focus-visible {
+    outline: 2px solid var(--bar-accent);
+    outline-offset: 3px;
+    border-radius: 999px;
+}
+
+.app-bar-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+}
+
+.app-bar-brand img {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+}
+
+.app-bar nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 0.9rem;
+}
+
+.app-bar nav a:not(.app-bar-cta) {
+    color: var(--bar-muted);
+}
+
+.app-bar nav a:not(.app-bar-cta):hover {
+    color: inherit;
+}
+
+.app-bar-cta {
+    padding: 0.5em 1em;
+    border-radius: 999px;
+    background: var(--bar-accent);
+    color: var(--bar-on-accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.app-bar-cta:hover {
+    filter: brightness(1.1);
+}
+
+/* No store listing yet: an outline, never a dead link. */
+.app-bar-cta.soon {
+    background: none;
+    box-shadow: inset 0 0 0 1px currentColor;
+    color: var(--bar-muted);
+}
+
+@media (max-width: 520px) {
+    .app-bar .wide-only {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-bar > div {
+        transition: none;
+    }
+}
