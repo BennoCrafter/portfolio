@@ -24,6 +24,8 @@ A form sends `{ app, type, message, lang }`. `type` is `bug`, `idea` or `other`,
 
 In your Discord server, open the channel → **Edit Channel → Integrations → Webhooks → New Webhook**, then **Copy Webhook URL**. Do this for every channel that should get feedback.
 
+Or let a bot do steps 1 and 2: `npm run discord:new -- screenshot-studio --name "Screenshot Studio" --avatar public/apps/screenshot-studio/icon.png` creates `#screenshot-studio` with a webhook, writes `DISCORD_WEBHOOK_SCREENSHOT_STUDIO` to `.env` and pushes it to Vercel. It needs `DISCORD_BOT_TOKEN` and `DISCORD_BOT_GUILD_ID` in `.env` (setup in the script's header comment); `DISCORD_BOT_*` variables are never pushed to Vercel.
+
 ### 2. Add the webhook URLs (Vercel)
 
 In the Vercel project for this repo, go to **Settings → Environment Variables** and add one variable per channel:
