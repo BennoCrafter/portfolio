@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>bob dashboard — a Home Assistant dashboard</title>
+        <link rel="canonical" href="https://www.bennowo.de/apps/bob-dashboard/" />
+        <meta name="description" content="A full-screen Home Assistant dashboard for an Echo Show or tablet: clock and weather, open doors and windows, configurable actions to run and an alarm clock. Try the live demo." />
+        <link rel="icon" href="/apps/bob-dashboard/icon.svg" />
+        <meta name="theme-color" content="#e8dccf" />
+        <link rel="stylesheet" href="/css/app-bar.css" />
+        <style>
+            /* The dashboard's own colours: its sand (--sand #c9a992) lightened to a wall, the painted
+               scene's sun as the accent. Flat, no gradients. */
+            @font-face {
+                font-family: "Nunito";
+                src: url("/apps/tuna/fonts/nunito-latin.woff2") format("woff2"); /* shared with Tuna */
+                font-weight: 400 800;
+                font-display: swap;
+            }
+
+            :root {
+                --wall: #e8dccf;
+                --shelf: #c9a992;
+                --ink: #2b211b;
+                --muted: #6b5a4d;
+                --line: rgba(43, 33, 27, 0.12);
+                --accent: #b65b33;
+                --accent-text: #93441f;
+                --panel: #100e0c;
+                --s: 0.5; /* screen px -> page px, set by fit() */
+                --bar-tint: 232, 220, 207;
+                --bar-muted: var(--muted);
+                --bar-accent: var(--accent);
+                --bar-on-accent: #fff;
+                --bar-ring: rgba(43, 33, 27, 0.1);
+                --bar-shadow: rgba(60, 40, 20, 0.5);
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                background: var(--wall);
+                color: var(--ink);
+                font: 400 1.0625rem/1.6 "Nunito", system-ui, sans-serif;
+            }
+
+            a {
+                color: var(--accent-text);
+            }
+
+            button {
+                font: inherit;
+                cursor: pointer;
+            }
+
+            .app-bar-brand {
+                white-space: nowrap;
+            }
+
+            .app-bar .github {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
+
+            .app-bar .github svg {
+                width: 16px;
+                height: 16px;
+            }
+
+            .langs select {
+                border: 0;
+                background: none;
+                color: var(--bar-muted);
+                font: inherit;
+            }
+
+            /* ---------- The device ---------- */
+            .stage {
+                display: grid;
+                place-items: center;
+                align-content: center;
+                gap: 48px;
+                min-height: 100svh;
+                padding: 84px 16px 0;
+                overflow-x: clip;
+            }
+
+            .echo {
+                position: relative;
+                width: calc(1032px * var(--s));
+                height: calc(588px * var(--s));
+            }
+
+            /* The shelf it stands on, across the whole page */
+            .echo::after {
+                content: "";
+                position: absolute;
+                top: calc(100% - 4px);
+                left: 50%;
+                z-index: -1;
+                width: 300vw;
+                height: 24px;
+                translate: -50%;
+                background: var(--shelf);
+            }
+
+            /* Charcoal fabric body behind the tilted glass front */
+            .fabric {
+                position: absolute;
+                inset: calc(40px * var(--s)) calc(24px * var(--s)) 0;
+                border-radius: calc(36px * var(--s));
+                background: #3d3e41;
+            }
+
+            .face {
+                position: absolute;
+                inset: 0 0 calc(36px * var(--s));
+                border-radius: calc(40px * var(--s));
+                background: #0d0d0e;
+                box-shadow: 0 calc(30px * var(--s)) calc(60px * var(--s)) -10px rgba(0, 0, 0, 0.35);
+            }
+
+            .cam {
+                position: absolute;
+                top: calc(12px * var(--s));
+                left: calc(510px * var(--s));
+                width: calc(12px * var(--s));
+                aspect-ratio: 1;
+                border-radius: 50%;
+                background: #1f2124;
+            }
+
+            .screen {
+                position: absolute;
+                top: calc(36px * var(--s));
+                left: calc(36px * var(--s));
+                border-radius: calc(6px * var(--s));
+                width: calc(960px * var(--s));
+                height: calc(480px * var(--s));
+                overflow: hidden;
+                background: #14130c;
+            }
+
+            /* The Echo Show 5's real 960×480, scaled to fit the page */
+            .screen iframe {
+                width: 960px;
+                height: 480px;
+                border: 0;
+                transform: scale(var(--s));
+                transform-origin: 0 0;
+            }
+
+            /* Sits on top of the device like the Echo's own buttons */
+            .settings-button {
+                position: absolute;
+                bottom: 100%;
+                right: calc(80px * var(--s));
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                padding: 6px 14px 4px;
+                border: 0;
+                border-radius: 12px 12px 0 0;
+                background: #3d3e41;
+                color: #f3ece6;
+                font-size: 0.85rem;
+                font-weight: 600;
+            }
+
+            .settings-button:hover {
+                background: #4a4b4f;
+            }
+
+            .settings-button svg {
+                width: 16px;
+                height: 16px;
+            }
+
+            .link {
+                padding: 0;
+                border: 0;
+                background: none;
+                color: var(--accent-text);
+                font: inherit;
+                text-decoration: underline;
+                text-underline-offset: 2px;
+            }
+
+            .hint {
+                position: relative;
+                z-index: 1;
+                margin: 0 0 12px;
+                color: var(--muted);
+                font-size: 0.95rem;
+                text-align: center;
+            }
+
+            /* ---------- Settings drawer ---------- */
+            .drawer {
+                position: fixed;
+                inset: 0 0 0 auto;
+                z-index: 20;
+                display: flex;
+                flex-direction: column;
+                width: min(640px, 100%);
+                background: var(--panel);
+                color: #f3ece6;
+                transform: translateX(100%);
+                visibility: hidden;
+                transition: transform 0.3s ease, visibility 0.3s;
+            }
+
+            .drawer-open .drawer {
+                transform: none;
+                visibility: visible;
+            }
+
+            .drawer header {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 12px 12px 12px 20px;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            }
+
+            .sr-only {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip-path: inset(50%);
+            }
+
+            .drawer header p {
+                flex: 1;
+                margin: 0;
+                color: rgba(243, 236, 230, 0.65);
+                font-size: 0.85rem;
+                line-height: 1.3;
+            }
+
+            .drawer header button {
+                padding: 0.45em 0.9em;
+                border: 0;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, 0.1);
+                color: inherit;
+                font-size: 0.85rem;
+                font-weight: 600;
+            }
+
+            .drawer header button:hover {
+                background: rgba(255, 255, 255, 0.18);
+            }
+
+            .drawer iframe {
+                flex: 1;
+                width: 100%;
+                border: 0;
+            }
+
+            /* Wide screens: the whole page moves aside instead of being covered */
+            body,
+            .app-bar {
+                transition: padding-right 0.3s ease, right 0.3s ease;
+            }
+
+            @media (min-width: 1100px) {
+                .drawer-open body {
+                    padding-right: 640px;
+                }
+
+                .drawer-open .app-bar {
+                    right: 640px;
+                }
+            }
+
+            /* ---------- Text ---------- */
+            main > section:not(.stage) {
+                width: min(720px, 100% - 32px);
+                margin: 72px auto;
+            }
+
+            h2 {
+                margin: 0 0 12px;
+                font-size: 1.6rem;
+                line-height: 1.2;
+                letter-spacing: -0.01em;
+            }
+
+            main ul,
+            main ol {
+                padding-left: 1.2em;
+            }
+
+            main li {
+                margin: 0.4em 0;
+            }
+
+            code {
+                padding: 0.1em 0.35em;
+                border-radius: 6px;
+                background: rgba(43, 33, 27, 0.08);
+                font-size: 0.9em;
+                overflow-wrap: anywhere;
+            }
+
+            footer {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px 20px;
+                width: min(720px, 100% - 32px);
+                margin: 0 auto;
+                padding: 24px 0 40px;
+                border-top: 1px solid var(--line);
+                color: var(--muted);
+                font-size: 0.9rem;
+            }
+
+            footer a {
+                color: inherit;
+            }
+
+            :focus-visible {
+                outline: 2px solid var(--accent);
+                outline-offset: 3px;
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                body,
+                .app-bar,
+                .drawer {
+                    transition: none;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <header class="app-bar">
+            <div>
+                <a class="app-bar-brand" href="/apps/bob-dashboard/" data-keep-lang><img src="/apps/bob-dashboard/icon.svg" alt="" />bob dashboard</a>
+                <nav aria-label="Main">
+                    <a class="wide-only" href="/projects">bennowo.de</a>
+                    <div class="langs" data-lang-switch aria-label="Language"></div>
+                    <a class="app-bar-cta github" href="https://github.com/BennoCrafter/bob-homeassistant-dashboard" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49l-.01-1.71c-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.7 0 0 .84-.28 2.75 1.05A9.36 9.36 0 0 1 12 6.84c.85 0 1.71.12 2.51.34 1.91-1.33 2.75-1.05 2.75-1.05.55 1.4.2 2.44.1 2.7.64.72 1.03 1.64 1.03 2.76 0 3.94-2.34 4.8-4.57 5.06.36.32.68.94.68 1.9l-.01 2.81c0 .27.18.59.69.49A10.25 10.25 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z" /></svg>GitHub</a>
+                </nav>
+            </div>
+        </header>
+
+        <main>
+            <section class="stage" aria-labelledby="title">
+                <h1 id="title" hidden>bob dashboard</h1>
+                <div class="echo" aria-label="Echo Show 5 running the dashboard" data-i18n-attr="aria-label:deviceLabel">
+                    <button class="settings-button" type="button" id="openSettings" aria-controls="drawer" aria-expanded="false">
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7m7.43-2.53c.04-.32.07-.64.07-.97s-.03-.66-.07-1l2.11-1.63c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.31-.61-.22l-2.49 1c-.52-.39-1.06-.73-1.69-.98l-.37-2.65A.5.5 0 0 0 14 2h-4c-.25 0-.46.18-.5.42l-.37 2.65c-.63.25-1.17.59-1.69.98l-2.49-1c-.22-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64L4.57 11c-.04.34-.07.67-.07 1s.03.65.07.97l-2.11 1.66c-.19.15-.25.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1.01c.52.4 1.06.74 1.69.99l.37 2.65c.04.24.25.42.5.42h4c.25 0 .46-.18.5-.42l.37-2.65c.63-.26 1.17-.59 1.69-.99l2.49 1.01c.22.08.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64z" /></svg>
+                        <span data-i18n="settings">Settings</span>
+                    </button>
+                    <div class="fabric"></div>
+                    <div class="face">
+                        <span class="cam"></span>
+                        <div class="screen"><iframe id="screen" title="Live dashboard demo" data-i18n-attr="title:screenTitle"></iframe></div>
+                    </div>
+                </div>
+                <p class="hint" data-i18n="hint">Tap and swipe. Change anything in the <button type="button" class="link" data-open-settings>settings</button>.</p>
+            </section>
+
+            <section aria-labelledby="what">
+                <h2 id="what" data-i18n="whatTitle">A Home Assistant dashboard</h2>
+                <p data-i18n="whatLede">A full-screen dashboard for an Echo Show 5 or any browser. Connect your Home Assistant sensors and it shows:</p>
+                <ul>
+                    <li data-i18n="home">time and weather</li>
+                    <li data-i18n="open">open doors and windows</li>
+                    <li data-i18n="sensors">when each sensor last changed</li>
+                    <li data-i18n="actions">buttons for your own actions</li>
+                    <li data-i18n="alarm">an alarm clock</li>
+                    <li data-i18n="winter">snow and a musical snowman at Christmas</li>
+                </ul>
+                <p data-i18n="panel">You set it all up in a settings panel. In this demo, your changes stay in your browser.</p>
+            </section>
+
+            <section aria-labelledby="setup">
+                <h2 id="setup" data-i18n="setupTitle">Set it up</h2>
+                <ol>
+                    <li data-i18n="step1">Clone <a href="https://github.com/BennoCrafter/bob-homeassistant-dashboard" target="_blank" rel="noopener noreferrer">the repo</a> and run <code>docker compose up -d --build</code>.</li>
+                    <li data-i18n="step2">Open <code>http://&lt;docker-host&gt;:8004/settings</code>, enter your Home Assistant URL and a long-lived access token, pick your sensors and save.</li>
+                    <li data-i18n="step3">Show <code>http://&lt;docker-host&gt;:8004/</code> on the tablet, or in an iframe card in Home Assistant.</li>
+                </ol>
+            </section>
+        </main>
+
+        <footer>
+            <span data-i18n="by">bob dashboard by Bennowo</span>
+            <a href="https://github.com/BennoCrafter/bob-homeassistant-dashboard" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="/imprint" data-keep-lang data-i18n="imprint">Imprint</a>
+            <a href="/projects" data-i18n="projects">More projects</a>
+        </footer>
+
+        <aside class="drawer" id="drawer" aria-labelledby="drawerTitle" inert>
+            <header>
+                <h2 id="drawerTitle" class="sr-only" data-i18n="settings">Settings</h2>
+                <p data-i18n="drawerNote">Saved in this browser only.</p>
+                <button type="button" id="reset" data-i18n="reset">Reset demo</button>
+                <button type="button" id="closeSettings" data-i18n="close">Close</button>
+            </header>
+            <iframe id="panel" title="Dashboard settings" data-i18n-attr="title:panelTitle"></iframe>
+        </aside>
+
+        <script>
+            window.I18N = {
+                de: {
+                    title: "bob dashboard — ein Home-Assistant-Dashboard",
+                    settings: "Einstellungen",
+                    deviceLabel: "Echo Show 5 mit dem Dashboard",
+                    screenTitle: "Live-Demo des Dashboards",
+                    panelTitle: "Dashboard-Einstellungen",
+                    hint: 'Tippen und wischen. Ändern kannst du alles in den <button type="button" class="link" data-open-settings>Einstellungen</button>.',
+                    whatTitle: "Ein Home-Assistant-Dashboard",
+                    whatLede: "Ein Vollbild-Dashboard für einen Echo Show 5 oder jeden Browser. Du bindest deine Home-Assistant-Sensoren an, und es zeigt:",
+                    home: "Uhrzeit und Wetter",
+                    open: "offene Türen und Fenster",
+                    sensors: "wann sich jeder Sensor zuletzt geändert hat",
+                    actions: "Knöpfe für deine eigenen Aktionen",
+                    alarm: "einen Wecker",
+                    winter: "zu Weihnachten Schnee und einen Schneemann mit Musik",
+                    panel: "Eingestellt wird alles in einem Einstellungs-Panel. In dieser Demo bleiben deine Änderungen in deinem Browser.",
+                    setupTitle: "Einrichten",
+                    step1: 'Klone <a href="https://github.com/BennoCrafter/bob-homeassistant-dashboard" target="_blank" rel="noopener noreferrer">das Repo</a> und starte <code>docker compose up -d --build</code>.',
+                    step2: "Öffne <code>http://&lt;docker-host&gt;:8004/settings</code>, trag die Home-Assistant-URL und einen langlebigen Zugriffstoken ein, wähl deine Sensoren und speichere.",
+                    step3: "Zeig <code>http://&lt;docker-host&gt;:8004/</code> auf dem Tablet an, oder in einer iframe-Karte in Home Assistant.",
+                    drawerNote: "Wird nur in diesem Browser gespeichert.",
+                    reset: "Demo zurücksetzen",
+                    close: "Schließen",
+                    by: "bob dashboard von Bennowo",
+                    imprint: "Impressum",
+                    projects: "Mehr Projekte",
+                },
+            };
+        </script>
+        <script src="/scripts/i18n.js"></script>
+        <script src="/scripts/app-bar.js"></script>
+        <script>
+            (() => {
+                const KEY = "bob-demo:settings";
+                const screen = document.getElementById("screen");
+                const panel = document.getElementById("panel");
+                const drawer = document.getElementById("drawer");
+                const openButton = document.getElementById("openSettings");
+
+                // The dashboard speaks the page's language (the demo's settings live in localStorage, see demo/api/settings.js)
+                function matchLanguage() {
+                    try {
+                        const saved = JSON.parse(localStorage.getItem(KEY)) || {};
+                        if ((saved.LOCALE || "en").slice(0, 2) === window.I18N_LANG) return;
+                        saved.LOCALE = window.I18N_LANG === "de" ? "de-DE" : "en-US";
+                        localStorage.setItem(KEY, JSON.stringify(saved));
+                    } catch {} // storage blocked: the demo runs in English defaults
+                }
+
+                function load() {
+                    matchLanguage();
+                    screen.src = "demo/";
+                    if (panel.src) panel.src = "demo/settings.html#sensors";
+                }
+
+                // Biggest Echo that fits beside the hint and, on wide screens, the open drawer
+                function fit() {
+                    const aside = document.documentElement.classList.contains("drawer-open") && innerWidth >= 1100 ? 640 : 0;
+                    const width = innerWidth - aside - 32;
+                    const height = innerHeight - 84 - 180; // app bar, settings button, shelf and hint
+                    document.documentElement.style.setProperty("--s", Math.max(0.2, Math.min(width / 1032, height / 588, 1.4)));
+                }
+
+                function setDrawer(open) {
+                    document.documentElement.classList.toggle("drawer-open", open);
+                    drawer.inert = !open;
+                    openButton.setAttribute("aria-expanded", open);
+                    if (open && !panel.src) panel.src = "demo/settings.html#sensors";
+                    (open ? drawer.querySelector("#closeSettings") : openButton).focus();
+                    fit();
+                }
+
+                openButton.addEventListener("click", () => setDrawer(drawer.inert));
+                document.querySelector("[data-open-settings]").addEventListener("click", () => setDrawer(true));
+                document.getElementById("closeSettings").addEventListener("click", () => setDrawer(false));
+                addEventListener("keydown", (e) => e.key === "Escape" && !drawer.inert && setDrawer(false));
+                document.getElementById("reset").addEventListener("click", () => {
+                    try {
+                        Object.keys(localStorage)
+                            .filter((key) => key.startsWith("bob-demo:"))
+                            .forEach((key) => localStorage.removeItem(key));
+                    } catch {}
+                    load();
+                });
+                addEventListener("resize", fit);
+                fit();
+                load();
+            })();
+        </script>
+    </body>
+</html>

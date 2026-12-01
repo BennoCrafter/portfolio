@@ -33,6 +33,22 @@
       "imageFit": "contain"
     },
     {
+      "id": 16,
+      "name": "bob dashboard",
+      "description": "A full-screen dashboard for the Echo Show that connects to your Home Assistant sensors: clock and weather, open doors and windows, configurable actions to run, an alarm clock and a Christmas mode. Try the live demo.",
+      "image": "/apps/bob-dashboard/shot.webp",
+      "technologies": [
+        "JavaScript",
+        "Home Assistant",
+        "Python"
+      ],
+      "links": {
+        "github": "https://github.com/BennoCrafter/bob-homeassistant-dashboard",
+        "live": "/apps/bob-dashboard/"
+      },
+      "imageFit": "contain"
+    },
+    {
       "id": 13,
       "name": "Screenshot Studio",
       "description": "Make App Store screenshots for iPhone, iPad and Mac, with 3D device frames, languages and a built-in MCP server for AI agents.",

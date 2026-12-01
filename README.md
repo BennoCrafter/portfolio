@@ -5,7 +5,10 @@ My personal site, [bennowo.de](https://www.bennowo.de)
 ```sh
 npm start   # http://localhost:3002
 npm test    # tests for the feedback endpoint
+npm run sync-bob  # rebuild the demo at /apps/bob-dashboard/demo/ from ../bob-homeassistant-dashboard
 ```
+
+The bob dashboard demo is that repo bundled into two files, `demo/index.html` and `demo/settings.html` (plus its icon font). `scripts/bob-demo-shim.js` is bundled in place of its server: settings, alarm and uploads live in the visitor's localStorage.
 
 ## Feedback
 
