@@ -105,6 +105,13 @@
             .install p { color: var(--muted); margin: 0 0 16px; }
             pre { margin: 0 0 16px; padding: 18px 20px; overflow-x: auto; border-radius: 14px; background: rgba(10, 20, 17, 0.7); box-shadow: inset 0 0 0 1px var(--line); font: 0.92rem/1.6 ui-monospace, monospace; }
             code { font-family: ui-monospace, monospace; font-size: 0.92em; }
+            .code { position: relative; }
+            .code pre { padding-right: 112px; } /* room for the button */
+            .copy { position: absolute; top: 10px; right: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: var(--muted); font: 700 0.85rem/1 "Nunito", system-ui, sans-serif; cursor: pointer; transition: background 0.2s, color 0.2s; }
+            .copy:hover { background: rgba(255, 255, 255, 0.14); color: var(--ink); }
+            .copy:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+            .copy svg { width: 16px; height: 16px; }
+            .copy.done { background: var(--accent); color: #fff; }
 
             @media (max-width: 860px) {
                 .hero { padding-top: 104px; }
@@ -201,13 +208,39 @@
                 <section class="install" id="install" aria-labelledby="install-h">
                     <h2 id="install-h">Install</h2>
                     <p>Stash runs in Docker. Clone it and start it:</p>
-                    <pre><code>git clone https://github.com/BennoCrafter/stash
+                    <div class="code">
+                        <pre><code id="install-cmd">git clone https://github.com/BennoCrafter/stash
 cd stash
 docker compose up -d --build</code></pre>
+                        <button class="copy" type="button" data-copy="install-cmd" aria-label="Copy the commands">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></svg>
+                            <span>Copy</span>
+                        </button>
+                    </div>
                     <p>Then open <code>http://&lt;your-server&gt;:8005</code>. Downloads go to <code>./downloads</code>; add your own folders in <code>compose.yml</code>.</p>
                 </section>
             </main>
         </div>
+        <script>
+            // Copy buttons: the text of the element named in data-copy; "Copied" for a moment
+            document.querySelectorAll('[data-copy]').forEach((button) => {
+                const label = button.querySelector('span');
+                button.addEventListener('click', async () => {
+                    try {
+                        await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent);
+                        label.textContent = 'Copied';
+                        button.classList.add('done');
+                    } catch {
+                        label.textContent = 'Press ⌘C';
+                        getSelection().selectAllChildren(document.getElementById(button.dataset.copy));
+                    }
+                    setTimeout(() => {
+                        label.textContent = 'Copy';
+                        button.classList.remove('done');
+                    }, 1600);
+                });
+            });
+        </script>
         <script src="/scripts/app-bar.js"></script>
     </body>
 </html>
