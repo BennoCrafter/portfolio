@@ -1,10 +1,11 @@
 // Every app site in public/apps/<app>/ also lives on its own subdomain: stash.bennowo.de/x shows
 // /apps/stash/x. One function decides for each request; middleware.ts runs it on Vercel, server.js
-// locally (there the hosts are stash.localhost:3002 and localhost:3002).
+// locally (there the hosts are stash.localhost:3002 and localhost:3002). CommonJS: Vercel compiles
+// middleware.ts to require(), which can't load an ES module.
 //
 // route(host, path, search) returns { rewrite: "/apps/…" }, { redirect: "https://…" } or null (serve as is).
 
-export const APPS = ["stash", "tuna", "trackstar", "screenshot-studio", "xmas-mapper", "bob-dashboard"];
+const APPS = ["stash", "tuna", "trackstar", "screenshot-studio", "xmas-mapper", "bob-dashboard"];
 
 const ROOTS = ["bennowo.de", "localhost"];
 // portfolio pages the app sites link to; on a subdomain they redirect to the portfolio
@@ -14,7 +15,7 @@ const SHARED = ["/css/", "/scripts/", "/fonts/", "/api/", "/data/", "/sw.js", "/
 
 const isFile = (path) => /\.[a-z0-9]+$/i.test(path);
 
-export function route(host, path, search = "") {
+function route(host, path, search = "") {
     const [hostname, port] = (host || "").toLowerCase().split(":");
     const root = ROOTS.find((r) => hostname === r || hostname.endsWith("." + r));
     if (!root) return null; // preview URLs and the like: the portfolio, untouched
@@ -42,3 +43,5 @@ export function route(host, path, search = "") {
     if (appPage && APPS.includes(appPage[1])) return { redirect: origin(appPage[1]) + (appPage[2] || "/") + search };
     return { rewrite: `/apps/${sub}${path}` };
 }
+
+module.exports = { APPS, route };

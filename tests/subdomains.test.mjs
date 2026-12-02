@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { route } from "../subdomains.mjs";
+import { route } from "../subdomains.js";
 
 test("an app subdomain shows its folder", () => {
     assert.deepEqual(route("stash.bennowo.de", "/"), { rewrite: "/apps/stash/" });

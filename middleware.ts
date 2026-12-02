@@ -1,7 +1,7 @@
 // Vercel runs this before every request: app subdomains (stash.bennowo.de) show their folder in
-// public/apps/, old /apps/ addresses redirect there. The rule itself is in subdomains.mjs.
+// public/apps/, old /apps/ addresses redirect there. The rule itself is in subdomains.js.
 import { next, rewrite } from "@vercel/functions";
-import { route } from "./subdomains.mjs";
+import { route } from "./subdomains.js";
 
 export default function middleware(request: Request) {
   const url = new URL(request.url);

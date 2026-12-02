@@ -2,7 +2,7 @@ const express = require("express");
 const fs = require("fs");
 const path = require("path");
 
-const { route } = require("./subdomains.mjs");
+const { route } = require("./subdomains.js");
 
 const app = express();
 
