@@ -2,7 +2,18 @@ const express = require("express");
 const fs = require("fs");
 const path = require("path");
 
+const { route } = require("./subdomains.mjs");
+
 const app = express();
+
+// App subdomains, as middleware.ts does on Vercel: open http://stash.localhost:3002
+app.use((req, res, next) => {
+  const search = req.url.slice(req.path.length);
+  const to = route(req.headers.host, req.path, search);
+  if (to?.redirect) return res.redirect(308, to.redirect);
+  if (to?.rewrite) req.url = to.rewrite + search;
+  next();
+});
 
 const PORT = process.env.PORT || 3002;
 const PROJECTS_FILE = path.join(__dirname, "public", "data", "projects.json");

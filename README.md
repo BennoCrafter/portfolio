@@ -10,6 +10,14 @@ npm run sync-bob  # rebuild the demo at /apps/bob-dashboard/demo/ from ../bob-ho
 
 The bob dashboard demo is that repo bundled into two files, `demo/index.html` and `demo/settings.html` (plus its icon font). `scripts/bob-demo-shim.js` is bundled in place of its server: settings, alarm and uploads live in the visitor's localStorage.
 
+## App subdomains
+
+Every app site in `public/apps/<app>/` is also `<app>.bennowo.de`: `stash.bennowo.de/` shows `/apps/stash/`,
+old `bennowo.de/apps/<app>/…` addresses redirect there, and portfolio links on a subdomain (`/projects`,
+`/feedback?app=…`) go back to www. The rule is `subdomains.mjs` (tests in `tests/subdomains.test.mjs`);
+`middleware.ts` runs it on Vercel, `server.js` locally: open `http://stash.localhost:3002`. A new app needs its
+folder name in `APPS`. On Vercel the project has the domain `*.bennowo.de` (DNS is Vercel's, so no records needed).
+
 ## Feedback
 
 One endpoint, `api/feedback.js`, takes feedback for every app and posts it to Discord. It's shared by two sites:
