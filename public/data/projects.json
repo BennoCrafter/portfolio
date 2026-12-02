@@ -49,6 +49,22 @@
       "imageFit": "contain"
     },
     {
+      "id": 17,
+      "name": "Stash",
+      "description": "A clean self-hosted web UI for yt-dlp: paste a link from YouTube, SoundCloud or a thousand other sites, pick the quality, and it lands in the folder you choose. Live queue, a searchable library, statistics and a player with a spinning record.",
+      "image": "/apps/stash/shot.webp",
+      "technologies": [
+        "SolidJS",
+        "FastAPI",
+        "yt-dlp",
+        "Docker"
+      ],
+      "links": {
+        "github": "https://github.com/BennoCrafter/stash",
+        "live": "/apps/stash/"
+      }
+    },
+    {
       "id": 13,
       "name": "Screenshot Studio",
       "description": "Make App Store screenshots for iPhone, iPad and Mac, with 3D device frames, languages and a built-in MCP server for AI agents.",

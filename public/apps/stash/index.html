@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Stash — your own downloader for video and audio</title>
+        <link rel="canonical" href="https://www.bennowo.de/apps/stash/" />
+        <meta name="description" content="Stash: a clean, self-hosted web UI for yt-dlp. Paste a link, pick the quality, and it lands in the folder you choose. Runs in Docker on your home server." />
+        <link rel="icon" href="/apps/stash/icon.svg" />
+        <link rel="apple-touch-icon" href="/apps/stash/icon.png" />
+        <meta name="theme-color" content="#1b2e27" />
+        <link rel="stylesheet" href="/css/app-bar.css" />
+        <style>
+            /* Stash's own look: the sage-green ground with dark teal bands and grain, dark glass panels,
+               the icon's green. Nunito, like the app. */
+            @font-face {
+                font-family: "Nunito";
+                src: url("/apps/tuna/fonts/nunito-latin.woff2") format("woff2"); /* shared with Tuna */
+                font-weight: 400 800;
+                font-display: swap;
+            }
+
+            :root {
+                --ground: #1b2e27;
+                --glass: rgba(24, 38, 33, 0.62);
+                --ink: #fff;
+                --muted: rgba(255, 255, 255, 0.72);
+                --faint: rgba(255, 255, 255, 0.5);
+                --line: rgba(255, 255, 255, 0.1);
+                --accent: #2a7a5c; /* the icon's green, deep enough for white text */
+                --accent-text: #9be3bb;
+                --bar-tint: 20, 36, 31;
+                --bar-muted: var(--muted);
+                --bar-accent: var(--accent);
+                --bar-on-accent: #fff;
+                color-scheme: dark;
+            }
+            * { box-sizing: border-box; }
+            html { background: var(--ground); scroll-padding-top: 88px; /* clear of the fixed header */ }
+            @media (prefers-reduced-motion: no-preference) {
+                html { scroll-behavior: smooth; } /* "Install with Docker" glides down to the steps */
+            }
+            body {
+                margin: 0;
+                color: var(--ink);
+                font: 400 1.0625rem/1.6 "Nunito", system-ui, sans-serif;
+                -webkit-font-smoothing: antialiased;
+            }
+            /* the app's "Salbei" background: two dark teal bands over a soft green, under fine grain */
+            body::before,
+            body::after {
+                content: "";
+                position: fixed;
+                inset: 0;
+                z-index: -1;
+                pointer-events: none;
+            }
+            body::before {
+                background:
+                    linear-gradient(212deg, #1d4550 0 21%, transparent 21.1%),
+                    linear-gradient(32deg, #1d4550 0 13%, transparent 13.1%),
+                    linear-gradient(175deg, #4d7d5b, #67956c 45%, #86ac83);
+            }
+            body::after {
+                opacity: 0.42;
+                mix-blend-mode: overlay;
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.5 0 0 0 -.25 1.5 0 0 0 -.25 1.5 0 0 0 -.25 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            }
+            a { color: inherit; }
+            .wrap { width: min(1120px, 100% - 40px); margin: 0 auto; }
+
+            .hero { padding: 140px 0 56px; max-width: 660px; }
+            .icon { width: 92px; height: 92px; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.35)); }
+            h1 { margin: 20px 0 0; font-size: clamp(2.8rem, 7vw, 4.4rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1; }
+            .tagline { margin: 16px 0 12px; font-size: clamp(1.35rem, 2.6vw, 1.7rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; color: var(--accent-text); }
+            .lede { margin: 0 0 32px; font-size: 1.1rem; color: var(--muted); max-width: 48ch; }
+
+            .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+            .btn { display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; border-radius: 999px; font-weight: 700; text-decoration: none; color: var(--ink); background: rgba(20, 36, 31, 0.55); box-shadow: inset 0 0 0 1px var(--line); }
+            .btn:hover { background: rgba(20, 36, 31, 0.8); }
+            .btn.primary { background: var(--accent); box-shadow: none; }
+            .btn.primary:hover { background: #31896a; }
+            .btn svg { width: 18px; height: 18px; }
+            .btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+            .frame { display: block; width: 100%; height: auto; border-radius: 18px; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.55), inset 0 0 0 1px var(--line); }
+
+            /* features: text beside its screenshot, sides alternating */
+            .features { padding: 96px 0 24px; display: flex; flex-direction: column; gap: 88px; }
+            .feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: center; }
+            .feature:nth-child(even) .text { order: 2; }
+            .feature h2 { margin: 0 0 10px; font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+            .feature p { margin: 0; color: var(--muted); max-width: 44ch; }
+            .phones { display: flex; justify-content: center; gap: 20px; }
+            .phones img { width: min(260px, 45%); height: auto; border-radius: 28px; box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.6); }
+
+            .more { margin: 96px 0 0; padding: 28px 32px; border-radius: 20px; background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px var(--line); }
+            .more h2 { margin: 0 0 16px; font-size: 1.3rem; font-weight: 800; }
+            .more ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 32px; }
+            .more li { color: var(--muted); }
+            .more b { color: var(--ink); }
+
+            .install { padding: 96px 0 120px; max-width: 680px; }
+            .install h2 { margin: 0 0 12px; font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; }
+            .install p { color: var(--muted); margin: 0 0 16px; }
+            pre { margin: 0 0 16px; padding: 18px 20px; overflow-x: auto; border-radius: 14px; background: rgba(10, 20, 17, 0.7); box-shadow: inset 0 0 0 1px var(--line); font: 0.92rem/1.6 ui-monospace, monospace; }
+            code { font-family: ui-monospace, monospace; font-size: 0.92em; }
+
+            @media (max-width: 860px) {
+                .hero { padding-top: 104px; }
+                .features { padding-top: 64px; gap: 64px; }
+                .feature { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+                .feature:nth-child(even) .text { order: 0; }
+                .more ul { grid-template-columns: minmax(0, 1fr); }
+                .install { padding: 64px 0 96px; }
+            }
+        </style>
+    </head>
+    <body>
+        <header class="app-bar">
+            <div>
+                <a class="app-bar-brand" href="/apps/stash/"><img src="/apps/stash/icon.svg" alt="" />Stash</a>
+                <nav aria-label="Main">
+                    <a href="/projects">bennowo.de</a>
+                    <a class="wide-only" href="https://github.com/BennoCrafter/stash">GitHub</a>
+                    <a class="app-bar-cta" href="#install">Install</a>
+                </nav>
+            </div>
+        </header>
+        <div class="wrap">
+            <main>
+                <section class="hero">
+                    <img class="icon" src="/apps/stash/icon.svg" width="92" height="92" alt="Stash app icon" />
+                    <h1>Stash</h1>
+                    <p class="tagline">Your own downloader for video and audio.</p>
+                    <p class="lede">A clean web UI for yt-dlp that runs on your home server. Paste a link from YouTube, SoundCloud or a thousand other sites, pick the quality, and it lands in the folder you choose.</p>
+                    <div class="actions">
+                        <a class="btn primary" href="#install">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14" /></svg>
+                            Install with Docker
+                        </a>
+                        <a class="btn" href="https://github.com/BennoCrafter/stash" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+                    </div>
+                </section>
+
+                <img class="frame" src="/apps/stash/download.webp" width="2000" height="1250" alt="Stash: the download form beside the queue, with one download running, two waiting and one that needs a login" />
+
+                <section class="features" aria-label="Features">
+                    <div class="feature">
+                        <div class="text">
+                            <h2>A library that finds things</h2>
+                            <p>Search forgives typos. Filter by type, folder, date or status, see how much space each folder takes, select a few and clear them out.</p>
+                        </div>
+                        <img class="frame" src="/apps/stash/library.webp" width="2000" height="1250" loading="lazy" alt="The library: filters by type, folder, date and status, space used per folder, and a search that forgives typos" />
+                    </div>
+                    <div class="feature">
+                        <div class="text">
+                            <h2>See what you've stashed</h2>
+                            <p>Downloads per day, where they came from, video against audio, how much space each folder takes, and how many jobs went through.</p>
+                        </div>
+                        <img class="frame" src="/apps/stash/statistics.webp" width="2000" height="1250" loading="lazy" alt="Statistics: downloads, space used, playing time, downloads per day, sources, video and audio" />
+                    </div>
+                    <div class="feature">
+                        <div class="text">
+                            <h2>Play it right there</h2>
+                            <p>Videos open in a player with its own controls. Music gets a spinning record and a little visualizer.</p>
+                        </div>
+                        <img class="frame" src="/apps/stash/player.webp" width="2000" height="1250" loading="lazy" alt="The audio player: a spinning record with the cover in the middle and a bar visualizer" />
+                    </div>
+                    <div class="feature">
+                        <div class="text">
+                            <h2>Make it yours</h2>
+                            <p>Pick a background or paint your own: pattern, colours, grain, a photo underneath. Three layouts for the start page.</p>
+                        </div>
+                        <img class="frame" src="/apps/stash/backgrounds.webp" width="1840" height="1754" loading="lazy" alt="The background editor with built-in palettes, patterns, colour swatches and sliders" />
+                    </div>
+                    <div class="feature">
+                        <div class="text">
+                            <h2>On your phone</h2>
+                            <p>Add it to the home screen and it works like an app. On Android, share a link to Stash and it starts downloading.</p>
+                        </div>
+                        <div class="phones">
+                            <img src="/apps/stash/phone-download.webp" width="780" height="1688" loading="lazy" alt="Stash on a phone: the download page" />
+                            <img src="/apps/stash/phone-library.webp" width="780" height="1688" loading="lazy" alt="Stash on a phone: the library with its filters open" />
+                        </div>
+                    </div>
+                </section>
+
+                <section class="more" aria-labelledby="more">
+                    <h2 id="more">Also</h2>
+                    <ul>
+                        <li><b>Your folders.</b> Mount them in Docker, name them in Settings, pick one per download.</li>
+                        <li><b>Clips and playlists.</b> Just 1:20 to 3:45, or items 1–5 of a playlist.</li>
+                        <li><b>Any format.</b> Presets for video and audio, or the exact format yt-dlp lists.</li>
+                        <li><b>A queue you can watch.</b> Live progress, cancel any time, errors in plain words, one tap to try again.</li>
+                        <li><b>Logins.</b> Upload your browser cookies for members-only videos.</li>
+                        <li><b>English and German</b>, an optional password, one-click yt-dlp updates.</li>
+                    </ul>
+                </section>
+
+                <section class="install" id="install" aria-labelledby="install-h">
+                    <h2 id="install-h">Install</h2>
+                    <p>Stash runs in Docker. Clone it and start it:</p>
+                    <pre><code>git clone https://github.com/BennoCrafter/stash
+cd stash
+docker compose up -d --build</code></pre>
+                    <p>Then open <code>http://&lt;your-server&gt;:8005</code>. Downloads go to <code>./downloads</code>; add your own folders in <code>compose.yml</code>.</p>
+                </section>
+            </main>
+        </div>
+        <script src="/scripts/app-bar.js"></script>
+    </body>
+</html>
