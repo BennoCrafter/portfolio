@@ -371,23 +371,23 @@
 
             <section aria-labelledby="what">
                 <h2 id="what" data-i18n="whatTitle">A Home Assistant dashboard</h2>
-                <p data-i18n="whatLede">A full-screen dashboard for an Echo Show 5 or any browser. Connect your Home Assistant sensors and it shows:</p>
+                <p data-i18n="whatLede">A full-screen dashboard for an Echo Show 5 or any other device with a browser. Connect your Home Assistant sensors and see:</p>
                 <ul>
                     <li data-i18n="home">time and weather</li>
                     <li data-i18n="open">open doors and windows</li>
-                    <li data-i18n="sensors">when each sensor last changed</li>
+                    <li data-i18n="sensors">sensor states and history</li>
                     <li data-i18n="actions">buttons for your own actions</li>
                     <li data-i18n="alarm">an alarm clock</li>
                     <li data-i18n="winter">snow and a musical snowman at Christmas</li>
                 </ul>
-                <p data-i18n="panel">You set it all up in a settings panel. In this demo, your changes stay in your browser.</p>
+                <p data-i18n="panel">You can change everything in the settings.</p>
             </section>
 
             <section aria-labelledby="setup">
                 <h2 id="setup" data-i18n="setupTitle">Set it up</h2>
                 <ol>
                     <li data-i18n="step1">Clone <a href="https://github.com/BennoCrafter/bob-homeassistant-dashboard" target="_blank" rel="noopener noreferrer">the repo</a> and run <code>docker compose up -d --build</code>.</li>
-                    <li data-i18n="step2">Open <code>http://&lt;docker-host&gt;:8004/settings</code>, enter your Home Assistant URL and a long-lived access token, pick your sensors and save.</li>
+                    <li data-i18n="step2">Open <code>http://&lt;docker-host&gt;:8004/settings</code>, enter your Home Assistant URL and a long-lived access token and pick your sensors.</li>
                     <li data-i18n="step3">Show <code>http://&lt;docker-host&gt;:8004/</code> on the tablet, or in an iframe card in Home Assistant.</li>
                 </ol>
             </section>
@@ -418,19 +418,19 @@
                     deviceLabel: "Echo Show 5 mit dem Dashboard",
                     screenTitle: "Live-Demo des Dashboards",
                     panelTitle: "Dashboard-Einstellungen",
-                    hint: 'Tippen und wischen. Ändern kannst du alles in den <button type="button" class="link" data-open-settings>Einstellungen</button>.',
+                    hint: 'Tippe und wische. Ändern kannst du alles in den <button type="button" class="link" data-open-settings>Einstellungen</button>.',
                     whatTitle: "Ein Home-Assistant-Dashboard",
-                    whatLede: "Ein Vollbild-Dashboard für einen Echo Show 5 oder jeden Browser. Du bindest deine Home-Assistant-Sensoren an, und es zeigt:",
+                    whatLede: "Ein Vollbild-Dashboard für einen Echo Show 5 oder jedes andere Gerät mit Browser. Binde Home-Assistant-Sensoren an und lass dir anzeigen:",
                     home: "Uhrzeit und Wetter",
                     open: "offene Türen und Fenster",
-                    sensors: "wann sich jeder Sensor zuletzt geändert hat",
-                    actions: "Knöpfe für deine eigenen Aktionen",
+                    sensors: "Sensorzustände und Verlauf",
+                    actions: "Buttons für deine eigenen Aktionen",
                     alarm: "einen Wecker",
                     winter: "zu Weihnachten Schnee und einen Schneemann mit Musik",
-                    panel: "Eingestellt wird alles in einem Einstellungs-Panel. In dieser Demo bleiben deine Änderungen in deinem Browser.",
+                    panel: "Alles lässt sich in den Einstellungen anpassen.",
                     setupTitle: "Einrichten",
                     step1: 'Klone <a href="https://github.com/BennoCrafter/bob-homeassistant-dashboard" target="_blank" rel="noopener noreferrer">das Repo</a> und starte <code>docker compose up -d --build</code>.',
-                    step2: "Öffne <code>http://&lt;docker-host&gt;:8004/settings</code>, trag die Home-Assistant-URL und einen langlebigen Zugriffstoken ein, wähl deine Sensoren und speichere.",
+                    step2: "Öffne <code>http://&lt;docker-host&gt;:8004/settings</code>, trag die Home-Assistant-URL und einen langlebigen Zugriffstoken ein und wähl deine Sensoren aus.",
                     step3: "Zeig <code>http://&lt;docker-host&gt;:8004/</code> auf dem Tablet an, oder in einer iframe-Karte in Home Assistant.",
                     drawerNote: "Wird nur in diesem Browser gespeichert.",
                     reset: "Demo zurücksetzen",
