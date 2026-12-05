@@ -29,7 +29,7 @@ One endpoint, `api/feedback.js`, takes feedback for every app and posts it to Di
 | [bennowo.de/feedback](https://www.bennowo.de/feedback) | `site` |
 | [timetablemanager.app/feedback.html](https://timetablemanager.app/feedback.html) | `timetable` |
 
-A form sends `{ app, type, message, lang }`. `type` is `bug`, `idea` or `other`, and `message` can be up to 2000 characters. Each message arrives in Discord as an embed. For apps with a GitHub repo it has two extras: the embed title links to a prefilled "new issue" form, and a **Create GitHub issue** button below it does the same with a shorter excerpt. Discord caps button links at 512 characters. Nothing is filed until you click and submit on GitHub. Visitor text can never ping anyone.
+A form sends `{ app, type, message, lang }`. `type` is `bug`, `idea` or `other`, and `message` can be up to 2000 characters. Each message arrives in Discord as an embed. For apps with a GitHub repo, its footer also names the repo and the labels for the message type, e.g. `language: de · BennoCrafter/Timetable · bug, lang-de`. [feedback-desk](../feedback-desk) reads that footer to file the issue. Visitor text can never ping anyone.
 
 ### 1. Create a webhook per channel (Discord)
 
@@ -58,10 +58,10 @@ Everything that isn't secret lives in this file. The underscore keeps Vercel fro
 ```js
 apps: {
     tuna: {
-        name: "Tuna",                // shown in the Discord embed and the issue footer
+        name: "Tuna",                // shown in the Discord embed
         color: 0xff9f43,              // embed stripe
         channel: "TUNA",             // → env DISCORD_WEBHOOK_TUNA
-        github: {                     // leave out for no "Create GitHub issue" link
+        github: {                     // leave out for no repo in the footer
             repo: "BennoCrafter/Tuna",
             labels: { bug: ["bug"], idea: ["enhancement"], other: [] },
             extraLabels: [],          // added to every issue, e.g. ["external-feedback-issue"]
@@ -71,7 +71,7 @@ apps: {
 }
 ```
 
-Labels must already exist in the repo; GitHub skips unknown ones when it prefills.
+Labels must already exist in the repo.
 
 - **Add an app:** add an entry under `apps`. Then link its form with `?app=<id>`, and add its icon, name and color to the `APPS` list in `public/feedback.html` (and `public/imprint.html`).
 - **Move an app to another channel:** change its `channel` and set the matching `DISCORD_WEBHOOK_<CHANNEL>` variable.

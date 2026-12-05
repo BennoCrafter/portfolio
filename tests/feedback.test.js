@@ -2,7 +2,6 @@
 const { test, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
 const handler = require("../api/feedback");
-const { apps } = require("../api/_feedback-config");
 
 function call({ method = "POST", body, origin } = {}) {
     const res = {
@@ -46,8 +45,8 @@ test("routes to the app's channel webhook, else the fallback", async () => {
     process.env.DISCORD_WEBHOOK_TUNA = "https://discord.test/tuna";
     await call({ body: { app: "tuna", type: "bug", message: "hi" } });
     await call({ body: { app: "trackstar", type: "bug", message: "hi" } });
-    assert.equal(sent[0].url, "https://discord.test/tuna?with_components=true");
-    assert.equal(sent[1].url, "https://discord.test/fallback?with_components=true");
+    assert.equal(sent[0].url, "https://discord.test/tuna");
+    assert.equal(sent[1].url, "https://discord.test/fallback");
 });
 
 test("503 when no webhook is configured", async () => {
@@ -60,33 +59,14 @@ test("never lets visitor text ping anyone", async () => {
     assert.deepEqual(sent[0].body.allowed_mentions, { parse: [] });
 });
 
-test("apps with a repo get a title link and a button to a prefilled issue", async () => {
-    await call({ body: { app: "timetable", type: "bug", message: "Widget crashes when I add an exam", lang: "de" } });
-    const { embeds, components } = sent[0].body;
-    const title = new URL(embeds[0].url);
-    assert.equal(title.origin + title.pathname, "https://github.com/BennoCrafter/Timetable/issues/new");
-    assert.equal(title.searchParams.get("title"), "[Bug] Widget crashes when I add an exam");
-    assert.equal(title.searchParams.get("labels"), "bug,external-feedback-issue,lang-de");
-    assert.match(title.searchParams.get("body"), /^Widget crashes when I add an exam\n\n— Sent with the Timetable Manager/);
-    const button = components[0].components[0];
-    assert.equal(button.style, 5);
-    assert.ok(button.url.length <= 512);
-});
-
-test("apps without a repo get no issue link", async () => {
+test("the footer names the repo and labels for apps with a repo", async () => {
+    await call({ body: { app: "timetable", type: "bug", message: "Widget crashes", lang: "de" } });
+    await call({ body: { app: "tuna", type: "other", message: "hi", lang: "xx" } });
     await call({ body: { app: "site", type: "other", message: "hi" } });
-    assert.equal(sent[0].body.embeds[0].url, undefined);
-    assert.equal(sent[0].body.components, undefined);
-});
-
-test("long messages are shortened to fit Discord's URL limits", () => {
-    const long = "Ünïcödé test with umlauts ".repeat(80).slice(0, 2000);
-    for (const max of [512, 2000]) {
-        const url = handler.issueUrl(apps.tuna, "idea", long, "de", max);
-        assert.ok(url.length <= max, `${url.length} > ${max}`);
-        assert.match(new URL(url).searchParams.get("body"), /full message is in Discord/);
-    }
-    assert.equal(new URL(handler.issueUrl(apps.tuna, "idea", "short", "en", 512)).searchParams.get("labels"), "enhancement");
+    assert.equal(sent[0].body.embeds[0].footer.text, "language: de · BennoCrafter/Timetable · bug, external-feedback-issue, lang-de");
+    assert.equal(sent[1].body.embeds[0].footer.text, "language: unknown · BennoCrafter/Tuna");
+    assert.equal(sent[2].body.embeds[0].footer.text, "language: unknown");
+    assert.ok(sent.every((m) => !m.body.components && !m.body.embeds[0].url));
 });
 
 test("CORS: answers preflight for allowed sites, refuses others", async () => {
