@@ -40,5 +40,10 @@ module.exports = {
             channel: "SITE",
             // No github entry: the message gets no "Create GitHub issue" link.
         },
+        librepony: {
+            name: "LibrePony",
+            color: 0x04628a,
+            channel: "LIBREPONY",
+        },
     },
 };

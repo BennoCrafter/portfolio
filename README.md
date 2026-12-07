@@ -27,6 +27,7 @@ One endpoint, `api/feedback.js`, takes feedback for every app and posts it to Di
 | [bennowo.de/feedback?app=tuna](https://www.bennowo.de/feedback?app=tuna) | `tuna` |
 | [bennowo.de/feedback?app=trackstar](https://www.bennowo.de/feedback?app=trackstar) | `trackstar` |
 | [bennowo.de/feedback](https://www.bennowo.de/feedback) | `site` |
+| [bennowo.de/feedback?app=librepony](https://www.bennowo.de/feedback?app=librepony) (unlisted) | `librepony` |
 | [timetablemanager.app/feedback.html](https://timetablemanager.app/feedback.html) | `timetable` |
 
 A form sends `{ app, type, message, lang }`. `type` is `bug`, `idea` or `other`, and `message` can be up to 2000 characters. Each message arrives in Discord as an embed. For apps with a GitHub repo, its footer also names the repo and the labels for the message type, e.g. `language: de · BennoCrafter/Timetable · bug, lang-de`. [feedback-desk](../feedback-desk) reads that footer to file the issue. Visitor text can never ping anyone.
@@ -47,6 +48,7 @@ In the Vercel project for this repo, go to **Settings → Environment Variables*
 | `DISCORD_WEBHOOK_TRACKSTAR` | TrackStar |
 | `DISCORD_WEBHOOK_TIMETABLE` | Timetable Manager |
 | `DISCORD_WEBHOOK_SITE` | bennowo.de |
+| `DISCORD_WEBHOOK_LIBREPONY` | LibrePony |
 | `DISCORD_WEBHOOK_URL` | every app that has no variable of its own (fallback) |
 
 Use the same URL in several variables to put apps in one channel, or set only `DISCORD_WEBHOOK_URL` to send everything to one place. Or keep them in `.env` (see "Try it locally") and run `npm run env:push`: it copies every variable in `.env` to the linked Vercel project for production and preview, replacing old values (the Vercel CLI asks you to log in the first time). Redeploy after changing variables. With none set, the endpoint answers 503 and the forms show "try again".
