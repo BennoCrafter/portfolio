@@ -65,6 +65,22 @@
       }
     },
     {
+      "id": 18,
+      "name": "magpie",
+      "description": "One search box instead of Sonarr and Radarr: search your indexers with typos and all, download in one click, and the file lands in Jellyfin under the right name. Then it cleans up after itself.",
+      "image": "/apps/magpie/shot.webp",
+      "technologies": [
+        "SolidJS",
+        "Python",
+        "Prowlarr",
+        "Docker"
+      ],
+      "links": {
+        "github": "https://github.com/BennoCrafter/magpie",
+        "live": "/apps/magpie/"
+      }
+    },
+    {
       "id": 13,
       "name": "Screenshot Studio",
       "description": "Make App Store screenshots for iPhone, iPad and Mac, with 3D device frames, languages and a built-in MCP server for AI agents.",

@@ -5,7 +5,7 @@
 //
 // route(host, path, search) returns { rewrite: "/apps/…" }, { redirect: "https://…" } or null (serve as is).
 
-const APPS = ["stash", "tuna", "trackstar", "screenshot-studio", "xmas-mapper", "bob-dashboard"];
+const APPS = ["stash", "tuna", "trackstar", "screenshot-studio", "xmas-mapper", "bob-dashboard", "magpie"];
 
 const ROOTS = ["bennowo.de", "localhost"];
 // portfolio pages the app sites link to; on a subdomain they redirect to the portfolio

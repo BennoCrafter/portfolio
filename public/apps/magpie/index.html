@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>magpie — one search box instead of Sonarr and Radarr</title>
+        <link rel="canonical" href="https://magpie.bennowo.de/" />
+        <meta name="description" content="magpie: search your indexers with a forgiving search, download in one click, and find it in Jellyfin under the right name. Self-hosted, runs in Docker." />
+        <link rel="icon" href="/apps/magpie/icon.svg" />
+        <meta name="theme-color" content="#f4f4f1" />
+        <link rel="stylesheet" href="/css/app-bar.css" />
+        <style>
+            /* magpie's own look: its light paper ground, ink lines, the indigo and the ring's gold, and the
+               pen-drawn magpie from the start screen. Nunito, the app's "rounded" font. */
+            @font-face {
+                font-family: "Nunito";
+                src: url("/apps/tuna/fonts/nunito-latin.woff2") format("woff2"); /* shared with Tuna */
+                font-weight: 400 800;
+                font-display: swap;
+            }
+
+            :root {
+                --bg: #f4f4f1;
+                --paper: #fbf8f1;
+                --ink: #1d1d1b;
+                --muted: #5e5e59;
+                --line: #e0e0db;
+                --primary: #4255d4;
+                --primary-hover: #3546b8;
+                --gold: #e0a526;
+                --gold-text: #8a5f00; /* the gold, dark enough to read on paper */
+                --bar-tint: 244, 244, 241;
+                --bar-muted: var(--muted);
+                --bar-accent: var(--primary);
+                --bar-on-accent: #fff;
+                --bar-ring: rgba(29, 29, 27, 0.08);
+                --bar-shadow: rgba(29, 29, 27, 0.25);
+                color-scheme: light;
+            }
+            * { box-sizing: border-box; }
+            html { background: var(--bg); scroll-padding-top: 88px; /* clear of the fixed header */ }
+            @media (prefers-reduced-motion: no-preference) {
+                html { scroll-behavior: smooth; }
+            }
+            body {
+                margin: 0;
+                background: var(--bg);
+                color: var(--ink);
+                font: 400 1.0625rem/1.6 "Nunito", system-ui, sans-serif;
+                -webkit-font-smoothing: antialiased;
+            }
+            ::selection { background: rgba(66, 85, 212, 0.18); }
+            a { color: inherit; }
+            .wrap { width: min(1120px, 100% - 40px); margin: 0 auto; }
+
+            .hero { padding: 132px 0 56px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: center; }
+            h1 { margin: 0; font-size: clamp(2.8rem, 7vw, 4.4rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1; }
+            .tagline { margin: 16px 0 12px; font-size: clamp(1.35rem, 2.6vw, 1.7rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; color: var(--primary); }
+            .lede { margin: 0 0 32px; font-size: 1.1rem; color: var(--muted); max-width: 50ch; }
+            .lede b { color: var(--ink); font-weight: 700; }
+
+            .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+            .btn { display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; border-radius: 999px; font-weight: 700; text-decoration: none; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+            .btn:hover { background: var(--paper); box-shadow: inset 0 0 0 1px #cfcfc9; }
+            .btn.primary { background: var(--primary); color: #fff; box-shadow: none; }
+            .btn.primary:hover { background: var(--primary-hover); }
+            .btn svg { width: 18px; height: 18px; }
+            .btn:focus-visible, .copy:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+
+            /* the magpie on its paper sticker; the idle motion is the app's (Magpie.css), trimmed */
+            .magpie { width: 100%; height: auto; overflow: visible; rotate: 3deg; }
+            .magpie * { transform-box: view-box; }
+            .magpie-paper { filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.12)); }
+            @media (prefers-reduced-motion: no-preference) {
+                .magpie-bird { transform-origin: 65px 101px; animation: hop 9s ease-in-out infinite; }
+                .magpie-tail { transform-origin: 45px 80px; animation: flick 5s ease-in-out infinite; }
+                .magpie-head { transform-origin: 76px 50px; animation: tilt 7s ease-in-out infinite; }
+                .magpie-eye { transform-origin: 86px 36px; animation: blink 4.3s infinite; }
+                .magpie-glint { transform-origin: 109px 47px; animation: glint 2.4s ease-in-out infinite; }
+            }
+            @keyframes blink { 0%, 92%, 100% { scale: 1 1; } 95% { scale: 1 0.1; } }
+            @keyframes tilt { 0%, 16%, 100% { rotate: 0deg; } 22%, 34% { rotate: 9deg; } 37% { rotate: 18deg; } 40% { rotate: 9deg; } 43% { rotate: 18deg; } 47% { rotate: 9deg; } 55%, 70% { rotate: -7deg; } 78% { rotate: 0deg; } }
+            @keyframes flick { 0%, 60%, 100% { rotate: 0deg; } 64% { rotate: 9deg; } 70% { rotate: -2deg; } 74% { rotate: 0deg; } }
+            @keyframes hop { 0%, 84%, 100% { translate: 0 0; } 88% { translate: 0 -9px; } 91% { translate: 0 0; } 94% { translate: 0 -5px; } 97% { translate: 0 0; } }
+            @keyframes glint { 0%, 100% { opacity: 1; scale: 1; } 50% { opacity: 0.3; scale: 0.8; } }
+
+            .frame { display: block; width: 100%; height: auto; border-radius: 16px; background: var(--paper); box-shadow: 0 40px 80px -36px rgba(29, 29, 27, 0.35), inset 0 0 0 1px var(--line); }
+
+            .flow { margin: 0 0 64px; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; counter-reset: step; }
+            .flow li { padding: 16px 18px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); font-size: 0.95rem; line-height: 1.45; }
+            .flow b { display: block; color: var(--ink); font-size: 1.05rem; margin-bottom: 2px; }
+            .flow b::before { counter-increment: step; content: counter(step) " "; color: var(--gold-text); }
+
+            /* features: text beside its screenshot, sides alternating */
+            .features { padding: 96px 0 24px; display: flex; flex-direction: column; gap: 88px; }
+            .feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: center; }
+            .feature:nth-child(even) .text { order: 2; }
+            .feature h2 { margin: 0 0 10px; font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+            .feature p { margin: 0; color: var(--muted); max-width: 44ch; }
+            .feature p + p { margin-top: 12px; }
+
+            .more { margin: 96px 0 0; padding: 28px 32px; border-radius: 20px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
+            .more h2 { margin: 0 0 16px; font-size: 1.3rem; font-weight: 800; }
+            .more ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 32px; }
+            .more li { color: var(--muted); }
+            .more b { color: var(--ink); }
+
+            .install { padding: 96px 0 120px; max-width: 680px; }
+            .install h2 { margin: 0 0 12px; font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; }
+            .install p { color: var(--muted); margin: 0 0 16px; }
+            pre { margin: 0 0 16px; padding: 18px 20px; overflow-x: auto; border-radius: 14px; background: var(--ink); color: #ececea; font: 0.92rem/1.6 ui-monospace, monospace; }
+            pre .c { color: #9a9a94; }
+            code { font-family: ui-monospace, monospace; font-size: 0.92em; }
+            p code { padding: 1px 6px; border-radius: 6px; background: #e8e8e3; }
+            .code { position: relative; }
+            .code pre { padding-right: 112px; } /* room for the button */
+            .copy { position: absolute; top: 10px; right: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.1); color: #c8c8c2; font: 700 0.85rem/1 "Nunito", system-ui, sans-serif; cursor: pointer; transition: background 0.2s, color 0.2s; }
+            .copy:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
+            .copy svg { width: 16px; height: 16px; }
+            .copy.done { background: var(--primary); color: #fff; }
+
+            @media (max-width: 860px) {
+                .hero { padding-top: 104px; grid-template-columns: minmax(0, 1fr); }
+                .hero .magpie { width: 180px; order: -1; }
+                .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                .features { padding-top: 64px; gap: 64px; }
+                .feature { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+                .feature:nth-child(even) .text { order: 0; }
+                .more ul { grid-template-columns: minmax(0, 1fr); }
+                .install { padding: 64px 0 96px; }
+            }
+            @media (max-width: 480px) {
+                .flow { grid-template-columns: minmax(0, 1fr); }
+            }
+        </style>
+    </head>
+    <body>
+        <header class="app-bar">
+            <div>
+                <a class="app-bar-brand" href="/apps/magpie/"><img src="/apps/magpie/icon.svg" alt="" />magpie</a>
+                <nav aria-label="Main">
+                    <a href="/projects">bennowo.de</a>
+                    <a class="wide-only" href="https://github.com/BennoCrafter/magpie">GitHub</a>
+                    <a class="app-bar-cta" href="#install">Install</a>
+                </nav>
+            </div>
+        </header>
+        <div class="wrap">
+            <main>
+                <section class="hero">
+                    <div>
+                        <h1>magpie</h1>
+                        <p class="tagline">Find it, grab it, file it.</p>
+                        <p class="lede">One search box instead of <b>Sonarr and Radarr</b>. Type what you want, typos and all: magpie asks your indexers, downloads with one click, and puts the file in Jellyfin under the right name.</p>
+                        <div class="actions">
+                            <a class="btn primary" href="#install">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14" /></svg>
+                                Install with Docker
+                            </a>
+                            <a class="btn" href="https://github.com/BennoCrafter/magpie" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+                        </div>
+                    </div>
+                    <!-- the app's start-screen magpie (web/src/components/Magpie.tsx), holding its shiny ring -->
+                    <svg class="magpie" viewBox="0 0 130 120" fill="none" stroke="#1d1d1b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="A pen-drawn magpie holding a gold ring">
+                        <defs>
+                            <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+                                <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="3" />
+                                <feDisplacementMap in="SourceGraphic" scale="2.2" />
+                            </filter>
+                        </defs>
+                        <path class="magpie-paper" d="M14 24c20-16 76-20 100-6 14 10 16 62 6 82-12 18-84 20-102 4C2 90 0 36 14 24z" fill="#fbf8f1" stroke="none" />
+                        <g filter="url(#wobble)">
+                            <path d="M14 101c20-1 64-2 92 0" />
+                            <g class="magpie-bird">
+                                <path class="magpie-tail" d="M44 79 18 95M46 83 22 99M43 81l-27 9" />
+                                <path d="M43 79c-2-14 10-27 26-28 14 0 23 9 22 20-1 12-12 18-26 18-11 0-21-3-22-10z" fill="#fbf8f1" />
+                                <path d="M45 76c3-12 13-21 27-22 5 0 9 1 12 3-9 9-23 16-39 19z" fill="#1d1d1b" />
+                                <path d="M58 70c5 0 12-2 16-5" stroke="#4a6fb5" stroke-width="2.4" />
+                                <path d="M60 89l-1 11M70 89v11M56 101l3-1 3 1M66 101l4-1 3 1" stroke-width="2.2" />
+                                <g class="magpie-head">
+                                    <path d="M70 39c1-9 9-14 17-12 8 2 11 10 8 17-3 7-11 10-18 7-5-2-8-6-7-12z" fill="#1d1d1b" />
+                                    <path d="M95 37l11 4-11 4" fill="#1d1d1b" />
+                                    <g class="magpie-eye">
+                                        <circle cx="86" cy="36" r="3.4" fill="#fbf8f1" stroke="none" />
+                                        <circle cx="87" cy="36.4" r="1.7" fill="#1d1d1b" stroke="none" />
+                                    </g>
+                                    <circle cx="109" cy="47" r="5" stroke="#e0a526" stroke-width="2.6" />
+                                    <path class="magpie-glint" d="M114 36l3-4M117 44h5M104 34l-1-5" stroke="#e0a526" stroke-width="2" />
+                                </g>
+                            </g>
+                        </g>
+                    </svg>
+                </section>
+
+                <ol class="flow" aria-label="How it works">
+                    <li><b>Search</b>Every indexer in Prowlarr, ranked by how well it fits.</li>
+                    <li><b>Download</b>One click sends it to qBittorrent.</li>
+                    <li><b>Identify</b>guessit and TMDB work out what it is.</li>
+                    <li><b>File</b>Linked into Jellyfin, named the way Jellyfin likes.</li>
+                </ol>
+
+                <img class="frame" src="/apps/magpie/shot.webp" width="1600" height="1000" alt="magpie: search results for Tears of Steel, ranked, with quality badges, size and seeders, next to the downloads: one running, three in Jellyfin" />
+
+                <section class="features" aria-label="Features">
+                    <div class="feature">
+                        <div class="text">
+                            <h2>A search that forgives</h2>
+                            <p>Each indexer is asked on its own, so the fast ones show up right away while the slow ones catch up. Results are ranked by how well they fit, not just by seeders.</p>
+                            <p>Typed it wrong? A second search with the spelling fixed (through TMDB, then a local LLM) runs alongside the first one.</p>
+                        </div>
+                        <img class="frame" src="/apps/magpie/search.webp" width="1600" height="1000" loading="lazy" alt="A search for &quot;big buck buny&quot;: the live log shows the spelling fixed to &quot;big buck bunny&quot; and each indexer answering" />
+                    </div>
+                    <div class="feature">
+                        <div class="text">
+                            <h2>It knows what it got</h2>
+                            <p>On download, guessit reads the release name and TMDB confirms the title. Each match gets a score from 0 to 100, lowered by every doubt: a different year, a title that exists twice, a guessed season.</p>
+                            <p>Sure matches file themselves. Anything unsure waits for you to pick.</p>
+                        </div>
+                        <img class="frame" src="/apps/magpie/identify.webp" width="1600" height="1000" loading="lazy" alt="Which one is it? The reason magpie is unsure, its guess with the library folder it would go to, and the 2008 Big Buck Bunny to pick instead" />
+                    </div>
+                    <div class="feature">
+                        <div class="text">
+                            <h2>Jellyfin-ready names</h2>
+                            <p>Finished files are hardlinked into your library as <code>Title (Year) [tmdbid-N]/Season 02/Title (Year) S02E01.mkv</code>. An existing folder for the title is reused.</p>
+                            <p>Hardlinks take no extra space, and Jellyfin gets told to rescan.</p>
+                        </div>
+                        <img class="frame" src="/apps/magpie/library.webp" width="1600" height="1000" loading="lazy" alt="A finished download&#39;s file and the Jellyfin name it was linked to: movies/Sintel (2010) [tmdbid-45745]/Sintel (2010).mkv" />
+                    </div>
+                    <div class="feature">
+                        <div class="text">
+                            <h2>Cleans up after itself</h2>
+                            <p>qBittorrent seeds until its share limit, then magpie removes the torrent and its download. The library copy stays, because it's a hardlink.</p>
+                            <p>Deleting a job never touches your library.</p>
+                        </div>
+                        <img class="frame" src="/apps/magpie/downloads.webp" width="1600" height="1000" loading="lazy" alt="The downloads list: one under way, three in Jellyfin" />
+                    </div>
+                </section>
+
+                <section class="more" aria-labelledby="more">
+                    <h2 id="more">Also</h2>
+                    <ul>
+                        <li><b>You decide when it files.</b> Always, only sure matches, or never without asking.</li>
+                        <li><b>A local LLM as backup.</b> Ollama steps in only when TMDB finds nothing. Optional.</li>
+                        <li><b>Make it yours.</b> Light and dark, your own colours, gradients, glass, three fonts.</li>
+                        <li><b>A login</b> in front of it, and a Docker image for amd64 and arm64.</li>
+                        <li><b>Grabs what you ask for.</b> No calendars and no watching for new episodes: if you want that, Sonarr and Radarr still do it best.</li>
+                        <li><b>Open source</b>, on GitHub.</li>
+                    </ul>
+                </section>
+
+                <section class="install" id="install" aria-labelledby="install-h">
+                    <h2 id="install-h">Install</h2>
+                    <p>magpie runs in Docker next to <b>Prowlarr</b>, <b>qBittorrent</b> and <b>Jellyfin</b> (Ollama is optional). Get the compose file and the settings:</p>
+                    <div class="code">
+                        <pre><code id="install-cmd">mkdir magpie && cd magpie
+curl -O https://raw.githubusercontent.com/BennoCrafter/magpie/main/compose.yml
+curl -o .env https://raw.githubusercontent.com/BennoCrafter/magpie/main/.env.example</code></pre>
+                        <button class="copy" type="button" data-copy="install-cmd" aria-label="Copy the commands">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></svg>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+                    <p>Fill in your keys in <code>.env</code> (TMDB, Prowlarr, qBittorrent, Jellyfin). If those services don't run on the same machine, set their URLs there too. Then start it:</p>
+                    <pre><code>docker compose up -d</code></pre>
+                    <p>Open <code>http://&lt;your-server&gt;:8014</code>. Downloads and library live in <code>./media</code>: they have to share one mount, or hardlinks fail. <code>docker compose pull &amp;&amp; docker compose up -d</code> updates it.</p>
+                </section>
+            </main>
+        </div>
+        <script>
+            // Copy buttons: the text of the element named in data-copy; "Copied" for a moment
+            document.querySelectorAll('[data-copy]').forEach((button) => {
+                const label = button.querySelector('span');
+                button.addEventListener('click', async () => {
+                    try {
+                        await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent);
+                        label.textContent = 'Copied';
+                        button.classList.add('done');
+                    } catch {
+                        label.textContent = 'Press ⌘C';
+                        getSelection().selectAllChildren(document.getElementById(button.dataset.copy));
+                    }
+                    setTimeout(() => {
+                        label.textContent = 'Copy';
+                        button.classList.remove('done');
+                    }, 1600);
+                });
+            });
+        </script>
+        <script src="/scripts/app-bar.js"></script>
+    </body>
+</html>
