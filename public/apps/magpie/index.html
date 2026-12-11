@@ -3,9 +3,9 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>magpie — one search box instead of Sonarr and Radarr</title>
+        <title>magpie, a search box for your home server's Jellyfin</title>
         <link rel="canonical" href="https://magpie.bennowo.de/" />
-        <meta name="description" content="magpie: search your indexers with a forgiving search, download in one click, and find it in Jellyfin under the right name. Self-hosted, runs in Docker." />
+        <meta name="description" content="magpie is a self-hosted web app: type a show or movie, it searches your torrent indexers, you click Download, and the finished files show up in Jellyfin under the right name. Runs in Docker." />
         <link rel="icon" href="/apps/magpie/icon.svg" />
         <meta name="theme-color" content="#f4f4f1" />
         <link rel="stylesheet" href="/css/app-bar.css" />
@@ -27,8 +27,7 @@
                 --line: #e0e0db;
                 --primary: #4255d4;
                 --primary-hover: #3546b8;
-                --gold: #e0a526;
-                --gold-text: #8a5f00; /* the gold, dark enough to read on paper */
+                --gold-text: #8a5f00; /* the ring's gold, dark enough to read on paper */
                 --bar-tint: 244, 244, 241;
                 --bar-muted: var(--muted);
                 --bar-accent: var(--primary);
@@ -46,18 +45,16 @@
                 margin: 0;
                 background: var(--bg);
                 color: var(--ink);
-                font: 400 1.0625rem/1.6 "Nunito", system-ui, sans-serif;
+                font: 400 1.0625rem/1.65 "Nunito", system-ui, sans-serif;
                 -webkit-font-smoothing: antialiased;
             }
             ::selection { background: rgba(66, 85, 212, 0.18); }
             a { color: inherit; }
-            .wrap { width: min(1120px, 100% - 40px); margin: 0 auto; }
+            .wrap { width: min(1040px, 100% - 40px); margin: 0 auto; }
 
-            .hero { padding: 132px 0 56px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: center; }
-            h1 { margin: 0; font-size: clamp(2.8rem, 7vw, 4.4rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1; }
-            .tagline { margin: 16px 0 12px; font-size: clamp(1.35rem, 2.6vw, 1.7rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; color: var(--primary); }
-            .lede { margin: 0 0 32px; font-size: 1.1rem; color: var(--muted); max-width: 50ch; }
-            .lede b { color: var(--ink); font-weight: 700; }
+            .hero { padding: 132px 0 48px; display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 40px; align-items: center; }
+            h1 { margin: 0 0 20px; font-size: clamp(2.8rem, 7vw, 4.4rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1; }
+            .lede { margin: 0 0 32px; font-size: 1.15rem; max-width: 52ch; }
 
             .actions { display: flex; flex-wrap: wrap; gap: 12px; }
             .btn { display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; border-radius: 999px; font-weight: 700; text-decoration: none; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
@@ -84,34 +81,29 @@
             @keyframes hop { 0%, 84%, 100% { translate: 0 0; } 88% { translate: 0 -9px; } 91% { translate: 0 0; } 94% { translate: 0 -5px; } 97% { translate: 0 0; } }
             @keyframes glint { 0%, 100% { opacity: 1; scale: 1; } 50% { opacity: 0.3; scale: 0.8; } }
 
-            .frame { display: block; width: 100%; height: auto; border-radius: 16px; background: var(--paper); box-shadow: 0 40px 80px -36px rgba(29, 29, 27, 0.35), inset 0 0 0 1px var(--line); }
+            figure { margin: 36px 0; }
+            .frame { display: block; width: 100%; height: auto; border-radius: 14px; background: var(--paper); box-shadow: 0 30px 60px -36px rgba(29, 29, 27, 0.35), inset 0 0 0 1px var(--line); }
+            figcaption { margin-top: 12px; font-size: 0.92rem; color: var(--muted); max-width: 68ch; }
 
-            .flow { margin: 0 0 64px; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; counter-reset: step; }
-            .flow li { padding: 16px 18px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); font-size: 0.95rem; line-height: 1.45; }
-            .flow b { display: block; color: var(--ink); font-size: 1.05rem; margin-bottom: 2px; }
-            .flow b::before { counter-increment: step; content: counter(step) " "; color: var(--gold-text); }
+            /* the explaining part: one reading column, screenshots full width between the paragraphs */
+            .section { padding-top: 72px; }
+            .section h2 { margin: 0 0 16px; font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+            .section p, .steps li { max-width: 68ch; }
+            .section p { margin: 0 0 16px; }
+            code { font-family: ui-monospace, monospace; font-size: 0.88em; }
+            p code, li code { padding: 1px 6px; border-radius: 6px; background: #e8e8e3; overflow-wrap: anywhere; }
 
-            /* features: text beside its screenshot, sides alternating */
-            .features { padding: 96px 0 24px; display: flex; flex-direction: column; gap: 88px; }
-            .feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: center; }
-            .feature:nth-child(even) .text { order: 2; }
-            .feature h2 { margin: 0 0 10px; font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
-            .feature p { margin: 0; color: var(--muted); max-width: 44ch; }
-            .feature p + p { margin-top: 12px; }
+            .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+            .steps > li { position: relative; padding-left: 40px; margin-bottom: 20px; }
+            .steps > li::before { counter-increment: step; content: counter(step); position: absolute; left: 0; top: 0; font-weight: 800; color: var(--gold-text); }
+            .steps b { font-weight: 800; }
+            .steps figure { max-width: none; }
 
-            .more { margin: 96px 0 0; padding: 28px 32px; border-radius: 20px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
-            .more h2 { margin: 0 0 16px; font-size: 1.3rem; font-weight: 800; }
-            .more ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 32px; }
-            .more li { color: var(--muted); }
-            .more b { color: var(--ink); }
-
-            .install { padding: 96px 0 120px; max-width: 680px; }
+            .install { padding: 72px 0 120px; max-width: 680px; }
             .install h2 { margin: 0 0 12px; font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; }
             .install p { color: var(--muted); margin: 0 0 16px; }
             pre { margin: 0 0 16px; padding: 18px 20px; overflow-x: auto; border-radius: 14px; background: var(--ink); color: #ececea; font: 0.92rem/1.6 ui-monospace, monospace; }
-            pre .c { color: #9a9a94; }
-            code { font-family: ui-monospace, monospace; font-size: 0.92em; }
-            p code { padding: 1px 6px; border-radius: 6px; background: #e8e8e3; }
+            pre code { font-size: inherit; }
             .code { position: relative; }
             .code pre { padding-right: 112px; } /* room for the button */
             .copy { position: absolute; top: 10px; right: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.1); color: #c8c8c2; font: 700 0.85rem/1 "Nunito", system-ui, sans-serif; cursor: pointer; transition: background 0.2s, color 0.2s; }
@@ -121,16 +113,10 @@
 
             @media (max-width: 860px) {
                 .hero { padding-top: 104px; grid-template-columns: minmax(0, 1fr); }
-                .hero .magpie { width: 180px; order: -1; }
-                .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-                .features { padding-top: 64px; gap: 64px; }
-                .feature { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-                .feature:nth-child(even) .text { order: 0; }
-                .more ul { grid-template-columns: minmax(0, 1fr); }
-                .install { padding: 64px 0 96px; }
-            }
-            @media (max-width: 480px) {
-                .flow { grid-template-columns: minmax(0, 1fr); }
+                .hero .magpie { width: 160px; order: -1; }
+                .section { padding-top: 56px; }
+                .steps > li { padding-left: 28px; }
+                .install { padding: 56px 0 96px; }
             }
         </style>
     </head>
@@ -150,8 +136,7 @@
                 <section class="hero">
                     <div>
                         <h1>magpie</h1>
-                        <p class="tagline">Find it, grab it, file it.</p>
-                        <p class="lede">One search box instead of <b>Sonarr and Radarr</b>. Type what you want, typos and all: magpie asks your indexers, downloads with one click, and puts the file in Jellyfin under the right name.</p>
+                        <p class="lede">A small web app I run on my home server. I type the name of a show or movie, it searches my torrent indexers, and I click Download. When the files are done they're in Jellyfin, in the right folder and under the right name. I don't rename or move anything by hand.</p>
                         <div class="actions">
                             <a class="btn primary" href="#install">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14" /></svg>
@@ -192,60 +177,67 @@
                     </svg>
                 </section>
 
-                <ol class="flow" aria-label="How it works">
-                    <li><b>Search</b>Every indexer in Prowlarr, ranked by how well it fits.</li>
-                    <li><b>Download</b>One click sends it to qBittorrent.</li>
-                    <li><b>Identify</b>guessit and TMDB work out what it is.</li>
-                    <li><b>File</b>Linked into Jellyfin, named the way Jellyfin likes.</li>
-                </ol>
+                <figure>
+                    <img class="frame" src="/apps/magpie/shot.webp" width="2880" height="1800" alt="magpie: search results for Tears of Steel, ranked, with quality badges, size and seeders, next to the downloads: one running, three in Jellyfin" />
+                    <figcaption>Search results on the left, the downloads on the right.</figcaption>
+                </figure>
 
-                <img class="frame" src="/apps/magpie/shot.webp" width="1600" height="1000" alt="magpie: search results for Tears of Steel, ranked, with quality badges, size and seeders, next to the downloads: one running, three in Jellyfin" />
-
-                <section class="features" aria-label="Features">
-                    <div class="feature">
-                        <div class="text">
-                            <h2>A search that forgives</h2>
-                            <p>Each indexer is asked on its own, so the fast ones show up right away while the slow ones catch up. Results are ranked by how well they fit, not just by seeders.</p>
-                            <p>Typed it wrong? A second search with the spelling fixed (through TMDB, then a local LLM) runs alongside the first one.</p>
-                        </div>
-                        <img class="frame" src="/apps/magpie/search.webp" width="1600" height="1000" loading="lazy" alt="A search for &quot;big buck buny&quot;: the live log shows the spelling fixed to &quot;big buck bunny&quot; and each indexer answering" />
-                    </div>
-                    <div class="feature">
-                        <div class="text">
-                            <h2>It knows what it got</h2>
-                            <p>On download, guessit reads the release name and TMDB confirms the title. Each match gets a score from 0 to 100, lowered by every doubt: a different year, a title that exists twice, a guessed season.</p>
-                            <p>Sure matches file themselves. Anything unsure waits for you to pick.</p>
-                        </div>
-                        <img class="frame" src="/apps/magpie/identify.webp" width="1600" height="1000" loading="lazy" alt="Which one is it? The reason magpie is unsure, its guess with the library folder it would go to, and the 2008 Big Buck Bunny to pick instead" />
-                    </div>
-                    <div class="feature">
-                        <div class="text">
-                            <h2>Jellyfin-ready names</h2>
-                            <p>Finished files are hardlinked into your library as <code>Title (Year) [tmdbid-N]/Season 02/Title (Year) S02E01.mkv</code>. An existing folder for the title is reused.</p>
-                            <p>Hardlinks take no extra space, and Jellyfin gets told to rescan.</p>
-                        </div>
-                        <img class="frame" src="/apps/magpie/library.webp" width="1600" height="1000" loading="lazy" alt="A finished download&#39;s file and the Jellyfin name it was linked to: movies/Sintel (2010) [tmdbid-45745]/Sintel (2010).mkv" />
-                    </div>
-                    <div class="feature">
-                        <div class="text">
-                            <h2>Cleans up after itself</h2>
-                            <p>qBittorrent seeds until its share limit, then magpie removes the torrent and its download. The library copy stays, because it's a hardlink.</p>
-                            <p>Deleting a job never touches your library.</p>
-                        </div>
-                        <img class="frame" src="/apps/magpie/downloads.webp" width="1600" height="1000" loading="lazy" alt="The downloads list: one under way, three in Jellyfin" />
-                    </div>
+                <section class="section" aria-labelledby="why">
+                    <h2 id="why">What it's for</h2>
+                    <p>Sonarr and Radarr can do this job too, but they're built around a list of shows you set up in advance. They watch for new episodes and grab them. Most of the time I just want one thing, now. magpie is for that case: one search box, one click.</p>
+                    <p>It doesn't follow shows and has no calendar. If you want that, Sonarr and Radarr are still the better tools.</p>
+                    <p>It works with things a media server usually runs anyway: Prowlarr (or any Torznab feed) for the indexers, qBittorrent for downloading, Jellyfin for watching. It also needs a free TMDB API key to look up titles. An LLM is optional.</p>
                 </section>
 
-                <section class="more" aria-labelledby="more">
-                    <h2 id="more">Also</h2>
-                    <ul>
-                        <li><b>You decide when it files.</b> Always, only sure matches, or never without asking.</li>
-                        <li><b>A local LLM as backup.</b> Ollama steps in only when TMDB finds nothing. Optional.</li>
-                        <li><b>Make it yours.</b> Light and dark, your own colours, gradients, glass, three fonts.</li>
-                        <li><b>A login</b> in front of it, and a Docker image for amd64 and arm64.</li>
-                        <li><b>Grabs what you ask for.</b> No calendars and no watching for new episodes: if you want that, Sonarr and Radarr still do it best.</li>
-                        <li><b>Open source</b>, on GitHub.</li>
-                    </ul>
+                <section class="section" aria-labelledby="search">
+                    <h2 id="search">How a search works</h2>
+                    <p>magpie asks every indexer at the same time and streams the results to the browser as each one answers. A fast indexer shows up after a second. A slow one adds its results when it's done.</p>
+                    <p>Before it sends the search, it cleans it up. <code>s9</code> goes out as <code>S09</code>, because that's how release names write it. If the title looks misspelled, a second search with the fixed spelling runs next to the first. The fix comes from TMDB first. TMDB doesn't forgive typos, so if it finds nothing close, magpie matches your words against about 1,300 titles it already knows: TMDB's top-rated, popular and trending lists plus your own library, refreshed once a day. Only if that fails does it ask the LLM. <code>dexter resurection s2</code> goes out as <code>Dexter Resurrection S02</code>.</p>
+                    <figure>
+                        <img class="frame" src="/apps/magpie/search.webp" width="2240" height="1400" loading="lazy" alt="A search for &quot;big buck buny&quot;: the live log shows the spelling fixed to &quot;big buck bunny&quot; and each indexer answering" />
+                        <figcaption>A search for &ldquo;big buck buny&rdquo;. The log shows the fixed spelling and each indexer as it answers.</figcaption>
+                    </figure>
+                    <p>Every result is read with guessit and gets points. Each word you typed has to be in the name. An exact title match gets 20 points, so &ldquo;obsession&rdquo; puts Obsession (1976) above Fatal Obsession. For &ldquo;show s9&rdquo; the full season 9 pack gets 60, and for &ldquo;show s9e2&rdquo; that episode does. Each doubling of seeders adds 3, and a release with no seeders always ends up last. The source breaks ties between similar releases: Remux 12, BluRay 10, WEB-DL 8, WEBRip 3, CAM &minus;40. All of these numbers can be changed in Settings.</p>
+                    <p>Above the results are filters for resolution (4K, 1080p, 720p), audio language and codec (x265 or x264). They run in the browser, so switching them doesn't search again.</p>
+                </section>
+
+                <section class="section" aria-labelledby="download">
+                    <h2 id="download">What happens after you click Download</h2>
+                    <ol class="steps">
+                        <li><b>qBittorrent downloads it.</b> magpie hands over the torrent and shows the progress of every file in its downloads list.</li>
+                        <li>
+                            <b>magpie works out what it is.</b> guessit reads the release name and TMDB confirms the title. The match gets a confidence from 0 to 100. It starts at how similar the names are and gets capped by every doubt: a different year, two titles with the same name, a season it had to guess. 85 or more counts as sure. If guessit and TMDB find nothing, the LLM guesses, and an LLM guess never counts as sure.
+                        </li>
+                        <li>
+                            <b>Unsure matches wait for you.</b> Sure ones go into the library on their own. The others stay in the list until you pick the right title or fix the season and episode numbers. In Settings you can also make it link everything, or nothing without asking.
+                            <figure>
+                                <img class="frame" src="/apps/magpie/identify.webp" width="2240" height="1400" loading="lazy" alt="Which one is it? The reason magpie is unsure, its guess with the library folder it would go to, and the 2008 Big Buck Bunny to pick instead" />
+                                <figcaption>Reviewing an unsure match: why magpie isn't sure, where it would put the file, and the other titles it could be.</figcaption>
+                            </figure>
+                        </li>
+                        <li>
+                            <b>Finished files are hardlinked into the library</b> under the name Jellyfin expects, like <code>shows/Title (Year) [tmdbid-N]/Season 02/Title (Year) S02E01.mkv</code>. If you already have a folder for that title, it's reused. A hardlink is a second name for the same data on disk, so it takes no extra space. In a season pack each episode goes in as soon as it's finished. You don't have to wait for the whole pack.
+                            <figure>
+                                <img class="frame" src="/apps/magpie/library.webp" width="2240" height="1400" loading="lazy" alt="A finished download&#39;s file and the Jellyfin name it was linked to: movies/Sintel (2010) [tmdbid-45745]/Sintel (2010).mkv" />
+                                <figcaption>A finished download and the name it got in the library.</figcaption>
+                            </figure>
+                        </li>
+                        <li><b>Jellyfin gets told.</b> magpie tells Jellyfin which files it added, so they show up right away instead of at the next scheduled scan. With a Discord webhook set, you also get a message when something is added, needs a review, stalls or fails.</li>
+                        <li>
+                            <b>The download gets cleaned up.</b> qBittorrent keeps seeding until its own share limit stops the torrent. Then magpie deletes the torrent and the downloaded files. The library copy stays, because it's its own link to the data. Deleting a job in magpie never touches the library.
+                            <figure>
+                                <img class="frame" src="/apps/magpie/downloads.webp" width="2240" height="1400" loading="lazy" alt="The downloads list: one under way, three in Jellyfin" />
+                                <figcaption>The downloads list: one still downloading, three already in Jellyfin.</figcaption>
+                            </figure>
+                        </li>
+                    </ol>
+                </section>
+
+                <section class="section" aria-labelledby="built">
+                    <h2 id="built">How it's built</h2>
+                    <p>The backend is Python with few dependencies. The HTTP server is <code>ThreadingHTTPServer</code> from the standard library, jobs are stored in SQLite and settings in a JSON file. guessit parses the release names. The UI is SolidJS 2 with TypeScript and Tailwind. It's built once and served by the same Python process.</p>
+                    <p>Everything you might want to swap is a plugin: indexers (Prowlarr, Torznab), download clients (qBittorrent), media servers (Jellyfin), the scorers and filters from the search, and services like TMDB, the LLM and Discord. A plugin lists its options, and the Settings page builds its form from that list. A new plugin needs no UI code.</p>
+                    <p>The LLM can be Ollama on your own server (<code>qwen3:4b</code> by default), any OpenAI-compatible API, or Claude. There's a login in front of the app, and colours, fonts and light or dark mode can be set per browser. It ships as a Docker image for amd64 and arm64.</p>
                 </section>
 
                 <section class="install" id="install" aria-labelledby="install-h">
@@ -289,3 +281,4 @@ curl -o .env https://raw.githubusercontent.com/BennoCrafter/magpie/main/.env.exa
         <script src="/scripts/app-bar.js"></script>
     </body>
 </html>
+

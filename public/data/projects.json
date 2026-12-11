@@ -67,7 +67,7 @@
     {
       "id": 18,
       "name": "magpie",
-      "description": "One search box instead of Sonarr and Radarr: search your indexers with typos and all, download in one click, and the file lands in Jellyfin under the right name. Then it cleans up after itself.",
+      "description": "A self-hosted web app for my home server. Type a show or movie, pick a result from your torrent indexers, click Download, and the finished files show up in Jellyfin under the right name.",
       "image": "/apps/magpie/shot.webp",
       "technologies": [
         "SolidJS",
