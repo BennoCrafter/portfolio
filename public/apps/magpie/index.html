@@ -136,7 +136,7 @@
                 <section class="hero">
                     <div>
                         <h1>magpie</h1>
-                        <p class="lede">Search for a show or movie, pick a release, and it ends up in Jellyfin in the right folder, under the right name. No renaming or moving files by hand.</p>
+                        <p class="lede">Search for a show or movie, pick a release, and it ends up in Jellyfin in the right folder, under the right name, without you renaming or moving anything.</p>
                         <div class="actions">
                             <a class="btn primary" href="#install">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14" /></svg>
@@ -184,8 +184,9 @@
 
                 <section class="section" aria-labelledby="why">
                     <h2 id="why">What it's for</h2>
-                    <p>Sonarr and Radarr follow shows you set up in advance. magpie is for when you just want one thing, now.</p>
-                    <p>It uses what a media server usually runs anyway: Prowlarr for the indexers, qBittorrent for downloading and Jellyfin for watching. It also needs a free TMDB API key.</p>
+                    <p>Sonarr and Radarr follow shows you set up in advance and pick the releases for you. magpie is for when you want to see what's out there and decide yourself what to download.</p>
+                    <p>Searching Prowlarr directly gives you a long list to dig through. magpie fixes typos, turns <code>s2</code> into <code>S02</code> and ranks the results, so the release you want is usually near the top.</p>
+                    <p>It works with what a media server usually runs anyway: Prowlarr for the indexers, qBittorrent for downloading and Jellyfin for watching. You'll also need a free TMDB API key.</p>
                 </section>
                 <section class="section" aria-labelledby="how">
                     <h2 id="how">How it works</h2>
@@ -213,7 +214,7 @@
                 </section>
                 <section class="install" id="install" aria-labelledby="install-h">
                     <h2 id="install-h">Install</h2>
-                    <p>magpie runs in Docker next to <b>Prowlarr</b>, <b>qBittorrent</b> and <b>Jellyfin</b> (Ollama is optional). Get the compose file and the settings:</p>
+                    <p>magpie runs in Docker next to <b>Prowlarr</b>, <b>qBittorrent</b> and <b>Jellyfin</b> (Ollama is optional, as a fallback for spelling fixes and matching). Get the compose file and the settings:</p>
                     <div class="code">
                         <pre><code id="install-cmd">mkdir magpie && cd magpie
 curl -O https://raw.githubusercontent.com/BennoCrafter/magpie/main/compose.yml
