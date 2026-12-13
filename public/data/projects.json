@@ -67,7 +67,7 @@
     {
       "id": 18,
       "name": "magpie",
-      "description": "A self-hosted web app for my home server. Type a show or movie, pick a result from your torrent indexers, click Download, and the finished files show up in Jellyfin under the right name.",
+      "description": "Search for a show or movie, pick a release, and it ends up in Jellyfin under the right name. Self-hosted, runs in Docker.",
       "image": "/apps/magpie/shot.webp",
       "technologies": [
         "SolidJS",
